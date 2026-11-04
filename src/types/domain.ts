@@ -172,6 +172,8 @@ export interface PayrollPayDateGroup {
 export interface PayrollOverview {
   totalsByCurrency: Partial<Record<Currency, { due: number; upcoming: number }>>;
   payDates: PayrollPayDateGroup[];
+  /** Who is overdue and for which pay date, oldest first (each row's `due` is that date's part). */
+  overdueDates: PayrollPayDateGroup[];
   overdueRows: PayrollStatisticsRow[];
 }
 

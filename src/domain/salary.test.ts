@@ -1,4 +1,5 @@
 import {
+  calculateOverduePayments,
   calculatePeriodStatuses,
   calculateSalary,
   calculateUpcomingPayments,
@@ -1123,5 +1124,45 @@ describe('a cycle date: a short first period priced by working days', () => {
     });
     expect(describeFirstPeriod({ ...input, cycleDate: '2026-07-29' })).toBeNull();
     expect(describeFirstPeriod({ ...input, cycleDate: '' })).toBeNull();
+  });
+});
+
+describe('calculateOverduePayments', () => {
+  // 3000/month on two-week periods from 09.09, no delay: 1500 each, falling due 23.09 and 07.10.
+  const crew = (entries = [] as ReturnType<typeof entry>[]) =>
+    weeklySalaryPerson({
+      salaryAmount: 3000,
+      salaryStartDate: '2026-09-09',
+      salaryPayPeriodWeeks: 2,
+      salaryPayDelayMode: 'none',
+      entries,
+    });
+  const reference = date(2026, 10, 10);
+
+  it('lists what is overdue under each pay date that has passed, oldest first', () => {
+    expect(calculateOverduePayments(crew(), reference)).toEqual([
+      { date: '2026-09-23', amount: 1500 },
+      { date: '2026-10-07', amount: 1500 },
+    ]);
+  });
+
+  it('shows only what is still unpaid once a payment has covered the oldest first', () => {
+    const paid = crew([entry({ id: 'p', amount: 2000, category: 'salary', date: '2026-10-01' })]);
+    expect(calculateOverduePayments(paid, reference)).toEqual([
+      { date: '2026-10-07', amount: 1000 },
+    ]);
+  });
+
+  it('adds up to the overdue total calculateSalary reports, and is empty when nothing is overdue', () => {
+    const person = crew([entry({ id: 'p', amount: 500, category: 'salary', date: '2026-10-01' })]);
+    const total = calculateOverduePayments(person, reference).reduce(
+      (sum, payment) => sum + payment.amount,
+      0,
+    );
+    expect(total).toBe(calculateSalary(person, reference).due);
+    expect(calculateOverduePayments(crew(), date(2026, 9, 10))).toEqual([]);
+    expect(calculateOverduePayments(weeklySalaryPerson({ salaryAmount: 0 }), reference)).toEqual(
+      [],
+    );
   });
 });

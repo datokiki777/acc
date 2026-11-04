@@ -4077,3 +4077,8 @@ a:focus-visible {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
 }
+
+.pay-dates-caption.is-overdue,
+.pay-date-row.is-overdue strong {
+  color: var(--danger);
+}

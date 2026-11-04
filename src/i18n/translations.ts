@@ -73,7 +73,6 @@ const ka: Record<string, string> = {
   Upcoming: 'მომავალი',
   'Work paid through {date}': 'ნამუშევარი გადახდილია {date}-მდე',
   Worked: 'ნამუშევარი',
-  'Payment dates': 'გადახდის დღეები',
   'All paid': 'ყველაფერი გადახდილია',
   'Pay periods': 'გადახდის პერიოდები',
   'Partly paid': 'ნაწილობრივ გადახდილი',

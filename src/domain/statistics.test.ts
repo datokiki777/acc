@@ -106,4 +106,48 @@ describe('statistics parity', () => {
     // The currency total is still the whole amount owed, counted once.
     expect(overview?.totalsByCurrency.EUR?.upcoming).toBe(2000);
   });
+
+  it('lists who is overdue under each pay date that has passed, oldest first, biggest amount first', () => {
+    const salaried = (id: string, name: string, salaryAmount: number) =>
+      weeklySalaryPerson({
+        id,
+        name,
+        salaryAmount,
+        salaryStartDate: '2026-09-09',
+        salaryPayPeriodWeeks: 2,
+        salaryPayDelayMode: 'none',
+        entries: [],
+      });
+    const overview = calculatePayrollOverview(
+      [salaried('a', 'Team A', 3000), salaried('b', 'Team B', 1500)],
+      date(2026, 10, 10),
+    );
+    // 3000/month is 1500 a period, 1500/month is 750 — both unpaid, both past 23.09 and 07.10.
+    expect(
+      overview?.overdueDates.map((group) => [
+        group.date,
+        group.rows.map((row) => [row.name, row.due]),
+      ]),
+    ).toEqual([
+      [
+        '2026-09-23',
+        [
+          ['Team A', 1500],
+          ['Team B', 750],
+        ],
+      ],
+      [
+        '2026-10-07',
+        [
+          ['Team A', 1500],
+          ['Team B', 750],
+        ],
+      ],
+    ]);
+    // The per-person overdue total is unchanged alongside it.
+    expect(overview?.overdueRows.map((row) => [row.name, row.due])).toEqual([
+      ['Team A', 3000],
+      ['Team B', 1500],
+    ]);
+  });
 });

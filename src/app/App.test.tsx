@@ -638,6 +638,34 @@ describe('ACC application', () => {
     expect(store.getState().peopleByMode.work[0]?.salaryAdjustments).toBeUndefined();
   });
 
+  it('shows who is overdue, and since when, in the Statistics payroll section', async () => {
+    const user = userEvent.setup();
+    const store = renderApp();
+    await waitFor(() => expect(store.getState().initialized).toBe(true));
+    const started = new Date();
+    started.setDate(started.getDate() - 60);
+    await act(async () => {
+      await store.getState().setMode('work');
+      await store.getState().addPerson({
+        ...draft('Overdue team'),
+        salaryEnabled: true,
+        salaryAmount: 3000,
+        salaryStartDate: localDateString(started),
+      });
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Stats' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Statistics' });
+    // Sixty days of a two-week salary with nothing paid: several pay dates have passed. Each one
+    // is its own red row, with the team and what it is still owed for that date.
+    expect(within(dialog).getByText('Overdue', { selector: '.pay-dates-caption' })).toBeVisible();
+    const rows = Array.from(dialog.querySelectorAll('.pay-date-row.is-overdue'));
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.every((row) => /Overdue team \d+€/.test(row.textContent ?? ''))).toBe(true);
+    // And the upcoming ones keep their own caption, under it.
+    expect(within(dialog).getByText('Upcoming', { selector: '.pay-dates-caption' })).toBeVisible();
+  });
+
   it('lets you choose the rest days in Change Salary, and keeps Sunday as the default', async () => {
     const user = userEvent.setup();
     const store = renderApp();

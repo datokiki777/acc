@@ -514,6 +514,7 @@ interface InstallmentClassification {
   upcoming: number;
   nextPayDate: string;
   upcomingPayments: UpcomingPayment[];
+  duePayments: UpcomingPayment[];
 }
 
 /**
@@ -534,6 +535,7 @@ function classifyInstallments(
   let upcoming = 0;
   let nextPayDate = '';
   const upcomingByDate = new Map<string, number>();
+  const dueByDate = new Map<string, number>();
   for (const installment of installments) {
     cumulative = normalizeAmount(cumulative + installment.amount);
     const uncovered = Math.max(0, Math.min(installment.amount, cumulative - paid));
@@ -541,8 +543,13 @@ function classifyInstallments(
     // today included — not the day after.
     const isPast = compareDateStrings(installment.payDate, referenceDateString) <= 0;
     if (uncovered > 0.0001) {
-      if (isPast) due = normalizeAmount(due + uncovered);
-      else {
+      if (isPast) {
+        due = normalizeAmount(due + uncovered);
+        dueByDate.set(
+          installment.payDate,
+          normalizeAmount((dueByDate.get(installment.payDate) ?? 0) + uncovered),
+        );
+      } else {
         upcoming = normalizeAmount(upcoming + uncovered);
         if (!nextPayDate) nextPayDate = installment.payDate;
         // Two installments landing on the same date are one payment from the person's point of
@@ -559,7 +566,10 @@ function classifyInstallments(
   const upcomingPayments = [...upcomingByDate.entries()]
     .sort(([first], [second]) => compareDateStrings(first, second))
     .map(([date, amount]) => ({ date, amount }));
-  return { due, upcoming, nextPayDate, upcomingPayments };
+  const duePayments = [...dueByDate.entries()]
+    .sort(([first], [second]) => compareDateStrings(first, second))
+    .map(([date, amount]) => ({ date, amount }));
+  return { due, upcoming, nextPayDate, upcomingPayments, duePayments };
 }
 
 /**
@@ -741,6 +751,27 @@ export function calculateUpcomingPayments(person: Person, referenceDate: Date): 
   );
   return classifyInstallments(installments, salaryPaid(person), formatReferenceDate(referenceDate))
     .upcomingPayments;
+}
+
+/**
+ * What is owed and already past its pay date, broken out by that date, oldest first — the overdue
+ * counterpart of calculateUpcomingPayments, from the same installments and the same payment
+ * waterfall, so the amounts add up to calculateSalary().due exactly.
+ */
+export function calculateOverduePayments(person: Person, referenceDate: Date): UpcomingPayment[] {
+  const timeline = getEffectiveTimeline(person);
+  if (timeline.length === 0) return [];
+  const config = getSalarySettings(person)!;
+  const installments = buildInstallments(
+    timeline,
+    config.endDate,
+    referenceDate,
+    person.salaryAdjustments,
+    getRestDays(person),
+    person.salaryCycleDate,
+  );
+  return classifyInstallments(installments, salaryPaid(person), formatReferenceDate(referenceDate))
+    .duePayments;
 }
 
 /**

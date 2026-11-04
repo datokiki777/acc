@@ -449,7 +449,11 @@ describe('legacy differential parity', () => {
     ];
     const modern = calculatePayrollOverview(people, date(2026, 3, 5));
     const legacy = plain(legacyHarness.getPayrollOverview(people)) as PayrollOverview;
-    expect(modern).toEqual(legacy);
+    // Matches legacy apart from the additive per-date overdue breakdown, which legacy never had.
+    const { overdueDates, ...legacyCompatible } = modern!;
+    expect(legacyCompatible).toEqual(legacy);
+    const dueBy = (rows: { due: number }[]) => rows.reduce((sum, row) => sum + row.due, 0);
+    expect(dueBy(overdueDates.flatMap((overdue) => overdue.rows))).toBe(dueBy(legacy.overdueRows));
     const group = modern?.payDates[0];
     expect(group).toBeDefined();
     if (!group) throw new Error('Expected pay-date group');

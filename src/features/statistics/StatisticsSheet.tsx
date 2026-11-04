@@ -98,8 +98,21 @@ export function StatisticsSheet() {
               </div>
             ))}
           </div>
+          {payroll.overdueDates.length > 0 && (
+            <small className="pay-dates-caption is-overdue">{t('Overdue')}</small>
+          )}
+          {payroll.overdueDates.map((group) => (
+            <div className="pay-date-row is-overdue" key={`overdue-${group.date}`}>
+              <strong>{formatDate(group.date)}</strong>
+              <span>
+                {group.rows
+                  .map((row) => `${row.name} ${formatMoney(row.due, row.currency, false)}`)
+                  .join(', ')}
+              </span>
+            </div>
+          ))}
           {payroll.payDates.length > 0 && (
-            <small className="pay-dates-caption">{t('Payment dates')}</small>
+            <small className="pay-dates-caption">{t('Upcoming')}</small>
           )}
           {payroll.payDates.map((group) => (
             <div className="pay-date-row" key={group.date}>

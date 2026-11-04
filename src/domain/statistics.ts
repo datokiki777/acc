@@ -10,7 +10,12 @@ import type {
 } from '../types/domain';
 import { personOpenBalance } from './balances';
 import { normalizeAmount } from './entries';
-import { calculateSalary, calculateUpcomingPayments, getSalarySettings } from './salary';
+import {
+  calculateOverduePayments,
+  calculateSalary,
+  calculateUpcomingPayments,
+  getSalarySettings,
+} from './salary';
 
 export type StatisticsScope = 'active' | 'archived' | 'all';
 
@@ -177,7 +182,26 @@ export function calculatePayrollOverview(
     .filter((row) => row.due > 0)
     .sort((first, second) => second.due - first.due);
 
-  return { totalsByCurrency, payDates, overdueRows };
+  // The same breakdown for what is already overdue: under each pay date that has passed, who is
+  // still owed how much of it — oldest first, since the oldest is the one that has waited longest.
+  const overdueGroups = new Map<string, PayrollPayDateGroup['rows']>();
+  people.forEach((person, index) => {
+    const row = rowsByPersonIndex.get(index);
+    if (!row) return;
+    calculateOverduePayments(person, referenceDate).forEach((payment) => {
+      const group = overdueGroups.get(payment.date) ?? [];
+      group.push({ ...row, due: payment.amount, nextPayDate: payment.date });
+      overdueGroups.set(payment.date, group);
+    });
+  });
+  const overdueDates = [...overdueGroups.entries()]
+    .sort(([first], [second]) => first.localeCompare(second))
+    .map(([date, groupedRows]) => ({
+      date,
+      rows: groupedRows.sort((first, second) => second.due - first.due),
+    }));
+
+  return { totalsByCurrency, payDates, overdueDates, overdueRows };
 }
 
 export function payDateGroupDisplay(group: PayrollPayDateGroup): {
