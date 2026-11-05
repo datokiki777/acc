@@ -143,6 +143,13 @@ body {
   background: var(--bg);
 }
 
+/* The page itself scrolls (no inner container does), so this is where pull-to-refresh is switched
+   off. 'contain' rather than 'none': the stretch / glow at the end of the scroll stays. */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
 button,
 select,
 input,
