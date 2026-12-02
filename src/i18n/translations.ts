@@ -92,6 +92,8 @@ const ka: Record<string, string> = {
   adjustment: 'კორექტირება',
   adjustments: 'კორექტირება',
   'Add adjustment': 'კორექტირების დამატება',
+  'The bonus it was recorded for will be deleted too.':
+    'ბონუსიც, რომლისთვისაც ეს გადახდაა ჩაწერილი, წაიშლება.',
   'The payment recorded with it will be deleted too.':
     'მასთან ჩაწერილი გადახდის ჩანაწერიც წაიშლება.',
   'Paid now': 'ახლავე გადახდილია',

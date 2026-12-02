@@ -357,6 +357,63 @@ describe('Zustand application actions', () => {
     expect(store.getState().peopleByMode.work[0]!.salaryAdjustments).toBeUndefined();
   });
 
+  it('deleting a bonus payment deletes the bonus too, and undo brings both back', async () => {
+    const store = makeStore();
+    await store.getState().initialize();
+    await store.getState().setMode('work');
+    await store.getState().addPerson(salaryDraft());
+    const employee = store.getState().peopleByMode.work[0]!;
+    await store.getState().setSalaryAdjustments(employee.id, [
+      { id: 'stop-1', type: 'stoppage', startDate: '2026-07-14', endDate: '2026-07-15' },
+      { id: 'bonus-1', type: 'bonus', startDate: '2026-07-10', amount: 250 },
+    ]);
+    await store.getState().setAdjustmentPayment(employee.id, 'bonus-1', {
+      amount: 250,
+      type: 'Gave',
+      date: '2026-07-10',
+      comment: '',
+      category: 'salary',
+    });
+    const paymentId = store.getState().peopleByMode.work[0]!.entries[0]!.id;
+
+    await store.getState().deleteEntry(employee.id, paymentId);
+    let person = store.getState().peopleByMode.work[0]!;
+    expect(person.entries).toEqual([]);
+    expect(person.salaryAdjustments?.map((item) => item.id)).toEqual(['stop-1']);
+
+    await store.getState().undoLastDeletion();
+    person = store.getState().peopleByMode.work[0]!;
+    expect(person.entries.map((entry) => entry.id)).toEqual([paymentId]);
+    expect(person.salaryAdjustments?.map((item) => item.id)).toEqual(['stop-1', 'bonus-1']);
+  });
+
+  it('editing a bonus payment keeps the bonus amount in step', async () => {
+    const store = makeStore();
+    await store.getState().initialize();
+    await store.getState().setMode('work');
+    await store.getState().addPerson(salaryDraft());
+    const employee = store.getState().peopleByMode.work[0]!;
+    await store
+      .getState()
+      .setSalaryAdjustments(employee.id, [
+        { id: 'bonus-1', type: 'bonus', startDate: '2026-07-10', amount: 250 },
+      ]);
+    const draftPayment = {
+      amount: 250,
+      type: 'Gave' as const,
+      date: '2026-07-10',
+      comment: '',
+      category: 'salary' as const,
+    };
+    await store.getState().setAdjustmentPayment(employee.id, 'bonus-1', draftPayment);
+    const paymentId = store.getState().peopleByMode.work[0]!.entries[0]!.id;
+
+    await store.getState().editEntry(employee.id, paymentId, { ...draftPayment, amount: 300 });
+    const person = store.getState().peopleByMode.work[0]!;
+    expect(person.entries[0]).toMatchObject({ amount: 300, adjustmentId: 'bonus-1' });
+    expect(person.salaryAdjustments![0]!.amount).toBe(300);
+  });
+
   it('saves the chosen rest days, treating Sunday-only as the unset default', async () => {
     const store = makeStore();
     await store.getState().initialize();

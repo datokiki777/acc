@@ -85,7 +85,15 @@ export interface EntryDraft {
 
 type UndoAction =
   | { kind: 'person'; mode: AppMode; index: number; person: PersistedPerson }
-  | { kind: 'entry'; mode: AppMode; personId: string; index: number; entry: PersistedEntry };
+  | {
+      kind: 'entry';
+      mode: AppMode;
+      personId: string;
+      index: number;
+      entry: PersistedEntry;
+      /** The bonus this payment was recorded for: it goes with the payment, and comes back with it. */
+      adjustment?: { item: SalaryAdjustment; index: number };
+    };
 
 export interface AppStoreState {
   initialized: boolean;
@@ -259,6 +267,24 @@ function applyDraftToPerson(original: PersistedPerson, draft: PersonDraft): Pers
     delete next.salaryCycleDate;
   }
   return next;
+}
+
+/**
+ * When the payment of a bonus is edited, the bonus follows its amount, so the two never disagree
+ * about what was given. (Its own date stays: when it was earned and when it was paid differ.)
+ */
+function syncedAdjustments(
+  person: PersistedPerson,
+  entryId: string,
+  amount: number,
+): Pick<PersistedPerson, 'salaryAdjustments'> {
+  const adjustmentId = person.entries.find((entry) => entry.id === entryId)?.adjustmentId;
+  if (!adjustmentId || !person.salaryAdjustments) return {};
+  return {
+    salaryAdjustments: person.salaryAdjustments.map((item) =>
+      item.id === adjustmentId ? { ...item, amount: Math.round(amount) } : item,
+    ),
+  };
 }
 
 function entryFromDraft(draft: EntryDraft, id: string): PersistedEntry {
@@ -518,6 +544,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
                   entries: person.entries.map((entry) =>
                     entry.id === entryId ? { ...entry, ...entryFromDraft(draft, entryId) } : entry,
                   ),
+                  ...syncedAdjustments(person, entryId, draft.amount),
                 }
               : person,
           );
@@ -530,11 +557,27 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
           const state = get();
           let removed: PersistedEntry | undefined;
           let removedIndex = -1;
+          let removedAdjustment: { item: SalaryAdjustment; index: number } | undefined;
           const people = state.peopleByMode[state.mode].map((person) => {
             if (person.id !== personId) return person;
             removedIndex = person.entries.findIndex((entry) => entry.id === entryId);
             removed = person.entries[removedIndex];
-            return { ...person, entries: person.entries.filter((entry) => entry.id !== entryId) };
+            const next = {
+              ...person,
+              entries: person.entries.filter((entry) => entry.id !== entryId),
+            };
+            // A bonus's payment and the bonus are one record: deleting either deletes both.
+            if (removed?.adjustmentId) {
+              const adjustments = person.salaryAdjustments ?? [];
+              const index = adjustments.findIndex((item) => item.id === removed!.adjustmentId);
+              if (index >= 0) {
+                removedAdjustment = { item: adjustments[index]!, index };
+                const remaining = adjustments.filter((_, position) => position !== index);
+                if (remaining.length > 0) next.salaryAdjustments = remaining;
+                else delete next.salaryAdjustments;
+              }
+            }
+            return next;
           });
           if (!removed || removedIndex < 0) return;
           await persistModePeople(state.mode, people);
@@ -545,6 +588,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
               personId,
               index: removedIndex,
               entry: removed,
+              ...(removedAdjustment ? { adjustment: removedAdjustment } : {}),
             },
           });
         });
@@ -563,7 +607,17 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
             if (!target) return;
             const entries = [...target.entries];
             entries.splice(Math.min(undo.index, entries.length), 0, undo.entry);
-            people[personIndex] = { ...target, entries };
+            const restored = { ...target, entries };
+            if (undo.adjustment) {
+              const adjustments = [...(target.salaryAdjustments ?? [])];
+              adjustments.splice(
+                Math.min(undo.adjustment.index, adjustments.length),
+                0,
+                undo.adjustment.item,
+              );
+              restored.salaryAdjustments = adjustments;
+            }
+            people[personIndex] = restored;
           }
           await persistModePeople(undo.mode, people);
           set({ undoAction: null });

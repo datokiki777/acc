@@ -417,9 +417,15 @@ export function App() {
   }
 
   function confirmEntryDelete(person: PersistedPerson, entryId: string) {
+    // The payment of a bonus is one record with the bonus, so the bonus goes too.
+    const isBonusPayment = person.entries.some(
+      (entry) => entry.id === entryId && entry.adjustmentId,
+    );
     setConfirmation({
       title: t('Delete entry?'),
-      message: t('Are you sure you want to delete this entry?'),
+      message: isBonusPayment
+        ? `${t('Are you sure you want to delete this entry?')} ${t('The bonus it was recorded for will be deleted too.')}`
+        : t('Are you sure you want to delete this entry?'),
       action: () => deleteEntry(person.id, entryId),
     });
   }
