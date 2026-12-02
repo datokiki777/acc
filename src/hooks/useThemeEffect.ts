@@ -21,5 +21,9 @@ export function useThemeEffect(theme: ThemeMode, palettes: Palettes): void {
     root.dataset.theme = effective;
     root.dataset.palette = effective === 'dark' ? palettes.dark : palettes.light;
     root.style.colorScheme = effective;
+    // The browser's status bar takes the colour of the top bar of the app (the header's own
+    // colour), so it reads as one piece with the chosen palette.
+    const bar = getComputedStyle(root).getPropertyValue('--color-nav').trim();
+    if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
   }, [palettes.dark, palettes.light, systemDark, theme]);
 }

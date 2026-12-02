@@ -1278,6 +1278,29 @@ describe('ACC application', () => {
     expect(store.getState().theme).toBe('system');
   });
 
+  it('keeps the status-bar colour meta tag in step with the palette', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = '#081220';
+    document.head.append(meta);
+    const style = document.createElement('style');
+    style.textContent =
+      ":root[data-theme='dark'] { --color-nav: #0c1725; } :root[data-theme='dark'][data-palette='charcoal'] { --color-nav: #110f0d; }";
+    document.head.append(style);
+    const store = renderApp();
+    await waitFor(() => expect(store.getState().initialized).toBe(true));
+    await act(async () => {
+      await store.getState().setTheme('dark');
+    });
+    await waitFor(() => expect(meta.content).toBe('#0c1725'));
+    await act(async () => {
+      await store.getState().setDarkPalette('charcoal');
+    });
+    await waitFor(() => expect(meta.content).toBe('#110f0d'));
+    meta.remove();
+    style.remove();
+  });
+
   it('keeps system theme preference while reacting to phone theme changes', async () => {
     let systemDark = false;
     const listeners = new Set<() => void>();
