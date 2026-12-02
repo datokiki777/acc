@@ -13,11 +13,10 @@ import {
   getDocs,
   serverTimestamp,
   setDoc,
-  Timestamp,
 } from 'firebase/firestore';
 
 import type { ReactBackupData } from '../types/persistence';
-import { historyExpiry, planHistoryRetention } from './cloud-retention';
+import { planHistoryRetention } from './cloud-retention';
 import { firebaseAuth, firestore } from './firebase';
 
 export interface CloudUser {
@@ -100,23 +99,12 @@ function formatDateLabel(value: string): string {
  * Trims the daily history after a save (see planHistoryRetention for the rule) and brings the
  * stored expiry of the copies that stay up to date.
  */
-async function applyHistoryRetention(uid: string, referenceDate: Date): Promise<void> {
+async function applyHistoryRetention(uid: string): Promise<void> {
   const historyRef = collection(firestore, 'acc_users', uid, 'backups_history');
   const snapshot = await getDocs(historyRef);
-  const plan = planHistoryRetention(
-    snapshot.docs.map((entry) => ({
-      id: entry.id,
-      expireAtMs: (entry.data().expireAt as Timestamp | undefined)?.toMillis?.(),
-    })),
-    referenceDate,
-  );
+  const plan = planHistoryRetention(snapshot.docs.map((entry) => ({ id: entry.id })));
   const byId = new Map(snapshot.docs.map((entry) => [entry.id, entry.ref]));
-  await Promise.all([
-    ...plan.remove.map((id) => deleteDoc(byId.get(id)!)),
-    ...plan.refreshExpiry.map(({ id, expireAt }) =>
-      setDoc(byId.get(id)!, { expireAt: Timestamp.fromDate(expireAt) }, { merge: true }),
-    ),
-  ]);
+  await Promise.all(plan.remove.map((id) => deleteDoc(byId.get(id)!)));
 }
 
 export async function saveBackupToCloud(
@@ -133,13 +121,9 @@ export async function saveBackupToCloud(
     'backups_history',
     historyDateKey(referenceDate),
   );
-  const expireAt = historyExpiry(historyDateKey(referenceDate));
   const record = { payload, exportDate: backup.exportDate, savedAt: serverTimestamp() };
-  await Promise.all([
-    setDoc(latestRef, record),
-    setDoc(historyRef, { ...record, expireAt: Timestamp.fromDate(expireAt) }),
-  ]);
-  await applyHistoryRetention(uid, referenceDate);
+  await Promise.all([setDoc(latestRef, record), setDoc(historyRef, record)]);
+  await applyHistoryRetention(uid);
 }
 
 export async function listCloudBackups(
