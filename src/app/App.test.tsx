@@ -181,9 +181,9 @@ describe('ACC application', () => {
 
     await user.click(await findPersonSummary('Breakdown team'));
     await user.click(await screen.findByRole('button', { name: 'Show pay periods' }));
-    await user.click(await screen.findByRole('button', { name: '+ Add adjustment' }));
+    await user.click(await screen.findByRole('button', { name: '+ Add stoppage' }));
 
-    const form = await screen.findByRole('dialog', { name: 'Add adjustment' });
+    const form = await screen.findByRole('dialog', { name: 'Add stoppage' });
     fireEvent.change(within(form).getByLabelText('First day of the stoppage'), {
       target: { value: localDateString(from) },
     });
@@ -201,7 +201,7 @@ describe('ACC application', () => {
     expect(store.getState().peopleByMode.work[0]?.salaryAdjustments).toHaveLength(1);
 
     await user.click(line[0]!);
-    const edit = await screen.findByRole('dialog', { name: 'Edit adjustment' });
+    const edit = await screen.findByRole('dialog', { name: 'Edit stoppage' });
     await user.click(within(edit).getByRole('button', { name: 'Delete' }));
     await user.click(within(edit).getByRole('button', { name: 'Tap again to delete' }));
     await waitFor(() =>
@@ -260,8 +260,8 @@ describe('ACC application', () => {
 
     await user.click(await findPersonSummary('Half day team'));
     await user.click(await screen.findByRole('button', { name: 'Show pay periods' }));
-    await user.click(await screen.findByRole('button', { name: '+ Add adjustment' }));
-    const form = await screen.findByRole('dialog', { name: 'Add adjustment' });
+    await user.click(await screen.findByRole('button', { name: '+ Add stoppage' }));
+    const form = await screen.findByRole('dialog', { name: 'Add stoppage' });
     fireEvent.change(within(form).getByLabelText('First day of the stoppage'), {
       target: { value: localDateString(from) },
     });
@@ -286,7 +286,7 @@ describe('ACC application', () => {
 
     // Reopen it: the typed amount is there, and Reset puts it back on the daily rate.
     await user.click(lines[0]!);
-    const edit = await screen.findByRole('dialog', { name: 'Edit adjustment' });
+    const edit = await screen.findByRole('dialog', { name: 'Edit stoppage' });
     expect(within(edit).getByLabelText(/^Amount to deduct/)).toHaveValue(437);
     await user.click(within(edit).getByRole('button', { name: 'Reset to calculated' }));
     expect(within(edit).getByLabelText(/^Amount to deduct/)).toHaveValue(500);
@@ -298,7 +298,7 @@ describe('ACC application', () => {
     );
   });
 
-  it('records an adjustment straight from the Add Entry form, without going through Payroll', async () => {
+  it('records a stoppage straight from the Add Entry form, without going through Payroll', async () => {
     const user = userEvent.setup();
     const store = renderApp();
     await waitFor(() => expect(store.getState().initialized).toBe(true));
@@ -315,52 +315,20 @@ describe('ACC application', () => {
     await user.click(await findPersonSummary('Quick team'));
     await user.click(screen.getByRole('button', { name: /Add Entry/ }));
     const entry = await screen.findByRole('dialog', { name: /Add Entry/ });
-    await user.click(within(entry).getByRole('button', { name: 'Adjustment' }));
+    await user.click(within(entry).getByRole('button', { name: 'Stoppage' }));
 
     // The entry form hands over to the adjustment form — starting today, as it just happened.
-    const form = await screen.findByRole('dialog', { name: 'Add adjustment' });
+    const form = await screen.findByRole('dialog', { name: 'Add stoppage' });
     expect(screen.queryByRole('dialog', { name: /Add Entry/ })).not.toBeInTheDocument();
     expect(within(form).getByLabelText('First day of the stoppage')).toHaveValue(localDateString());
-    await user.click(within(form).getByRole('button', { name: 'Bonus' }));
-    await user.type(within(form).getByLabelText(/^Amount/), '100');
     await user.click(within(form).getByRole('button', { name: 'Save' }));
 
     // Saved, and nothing is left open behind it — not the entry form it came from.
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(store.getState().peopleByMode.work[0]?.salaryAdjustments).toMatchObject([
-      { type: 'bonus', amount: 100, startDate: localDateString() },
+      { type: 'stoppage', startDate: localDateString() },
     ]);
-    // 'Paid now' is on by default, so the money handed over is on record too — not left as owed.
-    expect(store.getState().peopleByMode.work[0]?.entries).toMatchObject([
-      { amount: 100, type: 'Gave', category: 'salary', date: localDateString() },
-    ]);
-  });
-
-  it('records no payment for a bonus when Paid now is switched off', async () => {
-    const user = userEvent.setup();
-    const store = renderApp();
-    await waitFor(() => expect(store.getState().initialized).toBe(true));
-    await act(async () => {
-      await store.getState().setMode('work');
-      await store.getState().addPerson({
-        ...draft('Later bonus team'),
-        salaryEnabled: true,
-        salaryAmount: 3000,
-        salaryStartDate: '2026-07-01',
-      });
-    });
-    const team = store.getState().peopleByMode.work[0]!;
-    act(() => store.getState().openSheet('salary-adjustment', team.id));
-
-    const form = await screen.findByRole('dialog', { name: 'Add adjustment' });
-    await user.click(within(form).getByRole('button', { name: 'Bonus' }));
-    await user.type(within(form).getByLabelText(/^Amount/), '250');
-    await user.click(within(form).getByRole('checkbox', { name: 'Paid now' }));
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
-
-    await waitFor(() =>
-      expect(store.getState().peopleByMode.work[0]?.salaryAdjustments).toHaveLength(1),
-    );
+    // A stoppage only takes money off the salary: no payment entry is recorded for it.
     expect(store.getState().peopleByMode.work[0]?.entries).toEqual([]);
   });
 
@@ -387,11 +355,11 @@ describe('ACC application', () => {
     });
 
     await user.click(await findPersonSummary('Swipe team'));
-    await user.click(await screen.findByRole('button', { name: /1 adjustment/ }));
+    await user.click(await screen.findByRole('button', { name: /1 stoppage/ }));
     swipe(await screen.findByRole('button', { name: /good month/ }), 240, 120);
-    await user.click(await screen.findByRole('button', { name: /^Delete adjustment · Bonus/ }));
+    await user.click(await screen.findByRole('button', { name: /^Delete stoppage · Bonus/ }));
 
-    const confirm = await screen.findByRole('dialog', { name: 'Delete adjustment?' });
+    const confirm = await screen.findByRole('dialog', { name: 'Delete stoppage?' });
     expect(store.getState().peopleByMode.work[0]?.salaryAdjustments).toHaveLength(1);
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
     await waitFor(() =>
@@ -430,7 +398,7 @@ describe('ACC application', () => {
     await user.click(screen.getByRole('button', { name: /Add Entry/ }));
     const noSalary = await screen.findByRole('dialog', { name: /Add Entry/ });
     expect(within(noSalary).getByRole('button', { name: 'Salary' })).toBeInTheDocument();
-    expect(within(noSalary).queryByRole('button', { name: 'Adjustment' })).not.toBeInTheDocument();
+    expect(within(noSalary).queryByRole('button', { name: 'Stoppage' })).not.toBeInTheDocument();
     pressBrowserBack();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
@@ -441,7 +409,7 @@ describe('ACC application', () => {
     expect(entryId).toBeTruthy();
     act(() => store.getState().openSheet('entry-form', salaried!.id, entryId));
     const editing = await screen.findByRole('dialog', { name: 'Edit Entry' });
-    expect(within(editing).queryByRole('button', { name: 'Adjustment' })).not.toBeInTheDocument();
+    expect(within(editing).queryByRole('button', { name: 'Stoppage' })).not.toBeInTheDocument();
   });
 
   it('sets a cycle date when setting a salary up, showing the short first period before saving', async () => {
@@ -530,69 +498,11 @@ describe('ACC application', () => {
     });
 
     await user.click(await findPersonSummary('Adjusted team'));
-    const toggle = await screen.findByRole('button', { name: /1 adjustment/ });
+    const toggle = await screen.findByRole('button', { name: /1 stoppage/ });
     expect(within(toggle).getByText('+100€')).toBeInTheDocument();
     await user.click(toggle);
     await user.click(await screen.findByRole('button', { name: /good month/ }));
-    expect(await screen.findByRole('dialog', { name: 'Edit adjustment' })).toBeVisible();
-  });
-
-  it('a bonus and its payment are linked: edited together, shown as a bonus, deleted together', async () => {
-    const user = userEvent.setup();
-    const store = renderApp();
-    await waitFor(() => expect(store.getState().initialized).toBe(true));
-    await act(async () => {
-      await store.getState().setMode('work');
-      await store.getState().addPerson({
-        ...draft('Linked team'),
-        salaryEnabled: true,
-        salaryAmount: 3000,
-        salaryStartDate: '2026-07-01',
-      });
-    });
-    const team = store.getState().peopleByMode.work[0]!;
-    const current = () => store.getState().peopleByMode.work[0]!;
-
-    // Add a bonus with the default 'Paid now': the payment is recorded and linked to it.
-    act(() => store.getState().openSheet('salary-adjustment', team.id));
-    let form = await screen.findByRole('dialog', { name: 'Add adjustment' });
-    await user.click(within(form).getByRole('button', { name: 'Bonus' }));
-    await user.type(within(form).getByLabelText(/^Amount/), '250');
-    await user.type(within(form).getByLabelText(/^Note/), 'two days');
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(current().salaryAdjustments).toHaveLength(1));
-    const adjustmentId = current().salaryAdjustments![0]!.id;
-    expect(current().entries).toHaveLength(1);
-    expect(current().entries[0]).toMatchObject({
-      amount: 250,
-      comment: 'two days',
-      adjustmentId,
-    });
-
-    // In the entries it reads as a bonus, in its own colour, not as plain Salary.
-    await user.click(await findPersonSummary('Linked team'));
-    const bonusTitle = document.querySelector('.entry-kind-bonus');
-    expect(bonusTitle).toHaveTextContent('Bonus');
-
-    // Editing the bonus keeps its payment in step.
-    act(() => store.getState().openSheet('salary-adjustment', team.id, adjustmentId));
-    form = await screen.findByRole('dialog', { name: 'Edit adjustment' });
-    expect(within(form).getByRole('checkbox', { name: 'Paid now' })).toBeChecked();
-    const amount = within(form).getByLabelText(/^Amount/);
-    await user.clear(amount);
-    await user.type(amount, '300');
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(current().entries[0]?.amount).toBe(300));
-    expect(current().entries).toHaveLength(1);
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-
-    // Switching 'Paid now' off removes the payment but keeps the bonus.
-    act(() => store.getState().openSheet('salary-adjustment', team.id, adjustmentId));
-    form = await screen.findByRole('dialog', { name: 'Edit adjustment' });
-    await user.click(within(form).getByRole('checkbox', { name: 'Paid now' }));
-    await user.click(within(form).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(current().entries).toEqual([]));
-    expect(current().salaryAdjustments).toHaveLength(1);
+    expect(await screen.findByRole('dialog', { name: 'Edit stoppage' })).toBeVisible();
   });
 
   it('one delete removes a bonus and its payment, and the confirmation says so', async () => {
@@ -625,11 +535,11 @@ describe('ACC application', () => {
     });
 
     await user.click(await findPersonSummary('Cascade team'));
-    await user.click(await screen.findByRole('button', { name: /1 adjustment/ }));
+    await user.click(await screen.findByRole('button', { name: /1 stoppage/ }));
     swipe(await screen.findByRole('button', { name: /good month/ }), 240, 120);
-    await user.click(await screen.findByRole('button', { name: /^Delete adjustment · Bonus/ }));
+    await user.click(await screen.findByRole('button', { name: /^Delete stoppage · Bonus/ }));
 
-    const confirm = await screen.findByRole('dialog', { name: 'Delete adjustment?' });
+    const confirm = await screen.findByRole('dialog', { name: 'Delete stoppage?' });
     expect(
       within(confirm).getByText(/The payment recorded with it will be deleted too\./),
     ).toBeVisible();

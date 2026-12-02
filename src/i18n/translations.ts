@@ -88,10 +88,9 @@ const ka: Record<string, string> = {
   'Pay periods': 'გადახდის პერიოდები',
   'Partly paid': 'ნაწილობრივ გადახდილი',
   'Pay date': 'გადახდა',
-  Adjustment: 'კორექტირება',
-  adjustment: 'კორექტირება',
-  adjustments: 'კორექტირება',
-  'Add adjustment': 'კორექტირების დამატება',
+  stoppage: 'გაჩერება',
+  stoppages: 'გაჩერებები',
+  'Add stoppage': 'გაჩერების დამატება',
   'The bonus it was recorded for will be deleted too.':
     'ბონუსიც, რომლისთვისაც ეს გადახდაა ჩაწერილი, წაიშლება.',
   'The payment recorded with it will be deleted too.':
@@ -99,11 +98,11 @@ const ka: Record<string, string> = {
   'Paid now': 'ახლავე გადახდილია',
   'Also records the payment as a salary entry, so it does not stay owed.':
     'ჩაიწერება გადახდის ჩანაწერიც, რომ დავალიანებად არ დარჩეს.',
-  'Delete adjustment': 'კორექტირების წაშლა',
-  'Delete adjustment?': 'წავშალო კორექტირება?',
-  'Are you sure you want to delete this adjustment?':
-    'დარწმუნებული ხარ, რომ გინდა წაშალო ეს კორექტირება?',
-  'Edit adjustment': 'კორექტირების რედაქტირება',
+  'Delete stoppage': 'გაჩერების წაშლა',
+  'Delete stoppage?': 'წავშალო გაჩერება?',
+  'Are you sure you want to delete this stoppage?':
+    'დარწმუნებული ხარ, რომ გინდა წაშალო ეს გაჩერება?',
+  'Edit stoppage': 'გაჩერების რედაქტირება',
   Stoppage: 'გაჩერება',
   Bonus: 'ბონუსი',
   Deduction: 'დაქვითვა',

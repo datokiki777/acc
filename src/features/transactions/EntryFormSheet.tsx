@@ -128,7 +128,7 @@ export function EntryFormSheet() {
                   onClick={() => replaceSheet('salary-adjustment', person.id)}
                   type="button"
                 >
-                  {t('Adjustment')}
+                  {t('Stoppage')}
                 </button>
               )}
             </div>

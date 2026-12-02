@@ -91,7 +91,7 @@ describe('AdjustmentsSummary', () => {
   it('is one closed line — the count, the net, and a short breakdown — until opened', () => {
     renderSummary(adjustments);
     const toggle = screen.getByRole('button', { expanded: false });
-    expect(within(toggle).getByText('2 adjustments')).toBeInTheDocument();
+    expect(within(toggle).getByText('2 stoppages')).toBeInTheDocument();
     expect(within(toggle).getByText('−400€')).toBeInTheDocument();
     expect(within(toggle).getByText('Stoppage · 4 days −500€ · Bonus +100€')).toBeInTheDocument();
     // The list isn't there until it's opened.
@@ -109,7 +109,7 @@ describe('AdjustmentsSummary', () => {
     await user.click(row);
     expect(onEdit).toHaveBeenCalledWith('stop');
 
-    await user.click(screen.getByRole('button', { name: '+ Add adjustment' }));
+    await user.click(screen.getByRole('button', { name: '+ Add stoppage' }));
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
@@ -121,7 +121,7 @@ describe('AdjustmentsSummary', () => {
     const row = screen.getByRole('button', { name: /^Stoppage · 4 days/ });
     const shell = row.closest('.entry-swipe-shell') as HTMLElement;
     const deleteButton = within(shell).getByRole('button', {
-      name: 'Delete adjustment · Stoppage · 4 days',
+      name: 'Delete stoppage · Stoppage · 4 days',
       hidden: true,
     });
     // Closed, the Delete button is out of reach.
@@ -150,6 +150,6 @@ describe('AdjustmentsSummary', () => {
     const { container } = render(<div />);
     renderSummary([]);
     expect(container.querySelector('.adjustments-summary')).toBeNull();
-    expect(screen.queryByText(/adjustment/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/stoppage/i)).not.toBeInTheDocument();
   });
 });

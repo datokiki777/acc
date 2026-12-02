@@ -22,7 +22,7 @@ export function SalaryPeriodsSheet() {
         onClick={() => openSheet('salary-adjustment', person.id, null)}
         type="button"
       >
-        + {t('Add adjustment')}
+        + {t('Add stoppage')}
       </button>
       <PeriodList
         currency={person.currency}

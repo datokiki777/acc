@@ -8,12 +8,6 @@ import { useAppStore } from '../../store/hooks';
 import type { SalaryAdjustment, SalaryAdjustmentType } from '../../types/domain';
 import { formatMoney, localDateString } from '../../utils/format';
 
-const TYPES: { value: SalaryAdjustmentType; label: string }[] = [
-  { value: 'stoppage', label: 'Stoppage' },
-  { value: 'bonus', label: 'Bonus' },
-  { value: 'deduction', label: 'Deduction' },
-];
-
 function makeId(): string {
   return (
     globalThis.crypto?.randomUUID?.() ?? `adj-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -208,28 +202,8 @@ export function SalaryAdjustmentSheet() {
   };
 
   return (
-    <BottomSheet
-      onClose={requestClose}
-      title={existing ? t('Edit adjustment') : t('Add adjustment')}
-    >
+    <BottomSheet onClose={requestClose} title={existing ? t('Edit stoppage') : t('Add stoppage')}>
       <div className="form-grid">
-        <div className="field choice-panel">
-          <span>{t('Kind')}</span>
-          <div className="choice-row">
-            {TYPES.map((item) => (
-              <button
-                aria-pressed={form.type === item.value}
-                className={form.type === item.value ? 'choice-button is-selected' : 'choice-button'}
-                key={item.value}
-                onClick={() => update({ type: item.value })}
-                type="button"
-              >
-                {t(item.label)}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {isStoppage ? (
           <div className="salary-history-edit-row">
             <label className="field">

@@ -408,10 +408,10 @@ export function App() {
     // A bonus recorded as paid has its payment entry linked to it, and goes with it.
     const hasPayment = person.entries.some((entry) => entry.adjustmentId === adjustmentId);
     setConfirmation({
-      title: t('Delete adjustment?'),
+      title: t('Delete stoppage?'),
       message: hasPayment
-        ? `${t('Are you sure you want to delete this adjustment?')} ${t('The payment recorded with it will be deleted too.')}`
-        : t('Are you sure you want to delete this adjustment?'),
+        ? `${t('Are you sure you want to delete this stoppage?')} ${t('The payment recorded with it will be deleted too.')}`
+        : t('Are you sure you want to delete this stoppage?'),
       action: () => deleteSalaryAdjustment(person.id, adjustmentId),
     });
   }

@@ -65,7 +65,7 @@ export function AdjustmentsSummary({
         </span>
         <span className="adjustments-summary-text">
           <strong>
-            {rows.length} {rows.length === 1 ? t('adjustment') : t('adjustments')}
+            {rows.length} {rows.length === 1 ? t('stoppage') : t('stoppages')}
           </strong>
           <small>
             {rows.map((row) => `${label(row, t)} ${signed(row.net, currency)}`).join(' · ')}
@@ -85,7 +85,7 @@ export function AdjustmentsSummary({
           {rows.map((row) => (
             <SwipeToDeleteRow
               className="adjustments-row"
-              deleteLabel={`${t('Delete adjustment')} · ${label(row, t)}`}
+              deleteLabel={`${t('Delete stoppage')} · ${label(row, t)}`}
               deleteText={t('Delete')}
               key={row.id}
               onActivate={() => onEdit(row.id)}
@@ -111,7 +111,7 @@ export function AdjustmentsSummary({
             </SwipeToDeleteRow>
           ))}
           <button className="text-button adjustments-add" onClick={onAdd} type="button">
-            + {t('Add adjustment')}
+            + {t('Add stoppage')}
           </button>
         </div>
       )}
