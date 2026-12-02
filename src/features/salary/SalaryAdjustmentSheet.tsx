@@ -343,11 +343,11 @@ export function SalaryAdjustmentSheet() {
           <span>
             {t('Note')} <small>{t('optional')}</small>
           </span>
-          <input
+          <textarea
             autoComplete="off"
-            maxLength={120}
+            maxLength={300}
             onChange={(event) => update({ note: event.target.value })}
-            type="text"
+            rows={3}
             value={form.note}
           />
         </label>
