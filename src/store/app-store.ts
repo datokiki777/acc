@@ -7,6 +7,8 @@ import {
   replaceTimeline,
   resetSalaryWhenUnarchiving,
 } from '../domain/salary-workflows';
+import { DEFAULT_PALETTES } from '../domain/palettes';
+import type { DarkPalette, LightPalette, Palettes } from '../domain/palettes';
 import { DEFAULT_LANGUAGE } from '../i18n/translations';
 import type {
   AppMode,
@@ -49,7 +51,8 @@ export type SheetName =
   | 'salary-history'
   | 'salary-periods'
   | 'salary-adjustment'
-  | 'tag-filter';
+  | 'tag-filter'
+  | 'theme';
 
 export interface TransientUiState {
   sheet: SheetName;
@@ -95,6 +98,7 @@ export interface AppStoreState {
   tagFilter: string;
   expandedPersonId: string | null;
   theme: ThemeMode;
+  palettes: Palettes;
   language: string;
   privacyMode: boolean;
   ui: TransientUiState;
@@ -105,6 +109,8 @@ export interface AppStoreState {
   setMode: (mode: AppMode) => Promise<void>;
   setTagFilter: (tag: string) => Promise<void>;
   setTheme: (theme: ThemeMode) => Promise<void>;
+  setLightPalette: (palette: LightPalette) => Promise<void>;
+  setDarkPalette: (palette: DarkPalette) => Promise<void>;
   setLanguage: (language: string) => Promise<void>;
   setPrivacyMode: (enabled: boolean) => Promise<void>;
   setSearch: (search: string) => void;
@@ -308,6 +314,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
       tagFilter: '',
       expandedPersonId: null,
       theme: 'system',
+      palettes: DEFAULT_PALETTES,
       language: DEFAULT_LANGUAGE,
       privacyMode: false,
       ui: EMPTY_UI,
@@ -331,6 +338,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
             mode,
             tagFilter,
             theme,
+            palettes,
             language,
             privacyMode,
             backupMetadata,
@@ -341,6 +349,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
             repository.getMode(),
             repository.getTagFilter(),
             repository.getTheme(),
+            repository.getPalettes(),
             repository.getLanguage(),
             repository.getPrivacyMode(),
             repository.getBackupMetadata(),
@@ -353,6 +362,7 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
             mode,
             tagFilter,
             theme,
+            palettes,
             language,
             privacyMode,
             backupMetadata,
@@ -381,6 +391,20 @@ export function createAppStore(dependencies: StoreDependencies): StoreApi<AppSto
         await withError(async () => {
           await repository.setTheme(theme);
           set({ theme });
+        });
+      },
+
+      async setLightPalette(palette) {
+        await withError(async () => {
+          await repository.setLightPalette(palette);
+          set((state) => ({ palettes: { ...state.palettes, light: palette } }));
+        });
+      },
+
+      async setDarkPalette(palette) {
+        await withError(async () => {
+          await repository.setDarkPalette(palette);
+          set((state) => ({ palettes: { ...state.palettes, dark: palette } }));
         });
       },
 

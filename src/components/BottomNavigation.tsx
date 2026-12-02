@@ -5,7 +5,7 @@ export type AppDestination = 'home' | 'statistics' | 'settings';
 
 interface BottomNavigationProps {
   active: AppDestination;
-  onCycleTheme: () => void;
+  onOpenTheme: () => void;
   onNavigate: (destination: AppDestination) => void;
   onTogglePrivacy: () => void;
   privacyMode: boolean;
@@ -33,7 +33,7 @@ const THEME_LABEL: Record<ThemeMode, string> = {
 
 export function BottomNavigation({
   active,
-  onCycleTheme,
+  onOpenTheme,
   onNavigate,
   onTogglePrivacy,
   privacyMode,
@@ -54,7 +54,7 @@ export function BottomNavigation({
           <span>{t(item.label)}</span>
         </button>
       ))}
-      <button aria-label={t(THEME_LABEL[theme])} onClick={onCycleTheme} type="button">
+      <button aria-label={t(THEME_LABEL[theme])} onClick={onOpenTheme} type="button">
         <span aria-hidden="true" className="nav-emoji-icon">
           {THEME_ICON[theme]}
         </span>

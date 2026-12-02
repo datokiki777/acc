@@ -1,3 +1,5 @@
+import type { DarkPalette, LightPalette, Palettes } from '../domain/palettes';
+import { parseDarkPalette, parseLightPalette } from '../domain/palettes';
 import type { AppMode, ThemeMode } from '../types/domain';
 import type {
   BackupMetadata,
@@ -19,6 +21,9 @@ export interface AppRepository {
   setTagFilter(tag: string): Promise<void>;
   getTheme(): Promise<ThemeMode>;
   setTheme(theme: ThemeMode): Promise<void>;
+  getPalettes(): Promise<Palettes>;
+  setLightPalette(palette: LightPalette): Promise<void>;
+  setDarkPalette(palette: DarkPalette): Promise<void>;
   getLanguage(): Promise<string>;
   setLanguage(language: string): Promise<void>;
   getPrivacyMode(): Promise<boolean>;
@@ -133,6 +138,22 @@ export class DexieAppRepository implements AppRepository {
 
   public async setTheme(theme: ThemeMode): Promise<void> {
     await this.database.settings.put({ key: 'theme', value: theme });
+  }
+
+  public async getPalettes(): Promise<Palettes> {
+    const [light, dark] = await Promise.all([
+      this.database.settings.get('lightPalette'),
+      this.database.settings.get('darkPalette'),
+    ]);
+    return { light: parseLightPalette(light?.value), dark: parseDarkPalette(dark?.value) };
+  }
+
+  public async setLightPalette(palette: LightPalette): Promise<void> {
+    await this.database.settings.put({ key: 'lightPalette', value: palette });
+  }
+
+  public async setDarkPalette(palette: DarkPalette): Promise<void> {
+    await this.database.settings.put({ key: 'darkPalette', value: palette });
   }
 
   public async getLanguage(): Promise<string> {

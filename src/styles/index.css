@@ -4089,3 +4089,195 @@ a:focus-visible {
 .pay-date-row.is-overdue strong {
   color: var(--danger);
 }
+
+/* Theme sheet: Auto / Day / Night, and one palette per look. */
+.theme-mode-control {
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.theme-hint {
+  margin: 10px 2px 14px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.theme-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.theme-column {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.theme-column h3 {
+  margin: 0 0 2px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.palette-option {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text);
+  background: var(--surface-control);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.palette-option.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.palette-preview {
+  display: grid;
+  height: 54px;
+  padding: 10px;
+  border-radius: 9px;
+  border: 1px solid rgb(128 128 128 / 28%);
+}
+
+.palette-preview-card {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+
+.palette-preview-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.palette-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.palette-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  border-radius: 50%;
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--accent);
+}
+
+/* Palettes. Navy (night) and Sky (day) are the defaults defined above; the rest only override
+   colours, nothing else. */
+:root[data-theme='dark'][data-palette='graphite'] {
+  --color-bg: #121417;
+  --color-bg-secondary: #0f1114;
+  --color-bg-deep: #0a0b0d;
+  --color-toolbar: #0e1013;
+  --color-surface: #22262c;
+  --color-person-card: #1b1e23;
+  --color-person-card-border: #4a5260;
+  --color-surface-elevated: #292e35;
+  --color-surface-expanded: #2f353d;
+  --color-surface-panel: #1a1d22;
+  --color-surface-entry: #1d2127;
+  --color-surface-control: #262b31;
+  --color-filter-control: #2c3239;
+  --color-surface-selected: #3d444e;
+  --color-nav: #0b0c0e;
+  --color-border: #3a4048;
+  --color-border-strong: #4b535d;
+  --color-divider: rgb(200 205 215 / 14%);
+  --color-text: #eef0f3;
+  --color-text-secondary: #a3aab4;
+  --color-text-muted: #7a828d;
+}
+
+:root[data-theme='dark'][data-palette='charcoal'] {
+  --color-bg: #1a1714;
+  --color-bg-secondary: #16130f;
+  --color-bg-deep: #100e0b;
+  --color-toolbar: #14110e;
+  --color-surface: #302a24;
+  --color-person-card: #2a231d;
+  --color-person-card-border: #7a6448;
+  --color-surface-elevated: #3a332b;
+  --color-surface-expanded: #413930;
+  --color-surface-panel: #231f1a;
+  --color-surface-entry: #2a2520;
+  --color-surface-control: #342d26;
+  --color-filter-control: #3b342c;
+  --color-surface-selected: #55493b;
+  --color-nav: #110f0d;
+  --color-border: #4a4036;
+  --color-border-strong: #5d5144;
+  --color-divider: rgb(220 195 160 / 15%);
+  --color-text: #f5efe8;
+  --color-text-secondary: #b3a79a;
+  --color-text-muted: #8a7e71;
+}
+
+:root[data-theme='light'][data-palette='sand'] {
+  --color-bg: #ece2d0;
+  --color-bg-secondary: #e4d8c4;
+  --color-bg-deep: #d9ccb5;
+  --color-surface: #f6efe2;
+  --color-person-card: #f6efe2;
+  --color-person-card-border: #b9a98c;
+  --color-surface-elevated: #f1e9da;
+  --color-surface-expanded: #f5eddf;
+  --color-surface-panel: #ddd0b9;
+  --color-surface-entry: #e8dcc6;
+  --color-surface-control: #faf5ea;
+  --color-filter-control: #efe6d4;
+  --color-surface-selected: #cdb995;
+  --color-nav: #d9ccb4;
+  --color-border: #b9a98c;
+  --color-border-strong: #9d8c6e;
+  --color-divider: rgb(120 95 60 / 22%);
+  --color-text: #2b2118;
+  --color-text-secondary: #5d4f40;
+  --color-text-muted: #85755f;
+  --shadow: 0 4px 16px rgb(43 33 24 / 8%);
+  --toast-shadow: 0 10px 28px rgb(43 33 24 / 18%);
+}
+
+:root[data-theme='light'][data-palette='sage'] {
+  --color-bg: #cfdacf;
+  --color-bg-secondary: #c4d1c4;
+  --color-bg-deep: #b9c8b9;
+  --color-surface: #edf2ec;
+  --color-person-card: #edf2ec;
+  --color-person-card-border: #94ab94;
+  --color-surface-elevated: #e3ebe2;
+  --color-surface-expanded: #e9f0e8;
+  --color-surface-panel: #c2d2c2;
+  --color-surface-entry: #d7e3d6;
+  --color-surface-control: #f2f6f1;
+  --color-filter-control: #e1ebe0;
+  --color-surface-selected: #aec7ae;
+  --color-nav: #bccdbc;
+  --color-border: #94ab94;
+  --color-border-strong: #789378;
+  --color-divider: rgb(70 110 80 / 22%);
+  --color-text: #152a1d;
+  --color-text-secondary: #3f5a48;
+  --color-text-muted: #5f7a68;
+  --shadow: 0 4px 16px rgb(21 42 29 / 8%);
+  --toast-shadow: 0 10px 28px rgb(21 42 29 / 18%);
+}

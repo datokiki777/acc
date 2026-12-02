@@ -7,6 +7,7 @@ import { InstallPrompt } from '../components/InstallPrompt';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { PersonPickerSheet } from '../components/PersonPickerSheet';
 import { SettingsSheet } from '../components/SettingsSheet';
+import { ThemeSheet } from '../components/ThemeSheet';
 import { StartupScreen } from '../components/StartupScreen';
 import { UndoToast } from '../components/UndoToast';
 import { filterByTag } from '../domain/people-sort';
@@ -25,7 +26,6 @@ import { useThemeEffect } from '../hooks/useThemeEffect';
 import { useTranslation } from '../i18n/useTranslation';
 import type { SheetName } from '../store/app-store';
 import { useAppStore } from '../store/hooks';
-import type { ThemeMode } from '../types/domain';
 import type { PersistedPerson } from '../types/persistence';
 import { AppNavigationProvider } from './AppNavigationProvider';
 
@@ -61,11 +61,6 @@ function isAccHistoryState(value: unknown): value is AccHistoryState {
   return Boolean(value && typeof value === 'object' && (value as Partial<AccHistoryState>).acc);
 }
 
-function nextTheme(current: ThemeMode): ThemeMode {
-  const order: ThemeMode[] = ['dark', 'light', 'system'];
-  return order[(order.indexOf(current) + 1) % order.length]!;
-}
-
 function hasMeaningfulNavigationState(snapshot: NavigationSnapshot) {
   return snapshot.sheet !== 'none' || snapshot.expandedPersonId !== null;
 }
@@ -80,7 +75,7 @@ export function App() {
   const mode = useAppStore((state) => state.mode);
   const setMode = useAppStore((state) => state.setMode);
   const theme = useAppStore((state) => state.theme);
-  const setTheme = useAppStore((state) => state.setTheme);
+  const palettes = useAppStore((state) => state.palettes);
   const t = useTranslation();
   const privacyMode = useAppStore((state) => state.privacyMode);
   const setPrivacyMode = useAppStore((state) => state.setPrivacyMode);
@@ -115,7 +110,7 @@ export function App() {
   const returningAfterBlockedBackRef = useRef<
     'confirmation' | 'dirty' | 'fabMenu' | 'personPicker' | null
   >(null);
-  useThemeEffect(theme);
+  useThemeEffect(theme, palettes);
 
   useEffect(() => {
     void initialize();
@@ -529,7 +524,7 @@ export function App() {
       {initialized && (
         <BottomNavigation
           active={activeDestination}
-          onCycleTheme={() => void setTheme(nextTheme(theme))}
+          onOpenTheme={() => openSheet('theme')}
           onNavigate={navigate}
           onTogglePrivacy={() => void setPrivacyMode(!privacyMode)}
           privacyMode={privacyMode}
@@ -558,6 +553,7 @@ export function App() {
       {sheet === 'settings' && <SettingsSheet />}
       {sheet === 'backup' && <BackupSheet />}
       {sheet === 'tag-filter' && <TagFilterSheet />}
+      {sheet === 'theme' && <ThemeSheet />}
       {fabMenuOpen && (
         <FabMenu
           onAddEntry={() => {

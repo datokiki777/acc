@@ -748,6 +748,8 @@ describe('ACC application', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
 
     await user.click(within(navigation).getByRole('button', { name: /theme/i }));
+    const themeSheet = screen.getByRole('dialog', { name: 'Theme' });
+    await user.click(within(themeSheet).getByRole('button', { name: 'Night' }));
     expect(store.getState().theme).toBe('dark');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
@@ -1336,24 +1338,33 @@ describe('ACC application', () => {
     expect(store.getState().tagFilter).toBe(TAG_COLORS[0]);
   });
 
-  it('applies and persists an explicitly selected theme', async () => {
+  it('applies and persists the chosen theme mode and a palette for each look', async () => {
     const user = userEvent.setup();
     const store = renderApp();
     await waitFor(() => expect(store.getState().initialized).toBe(true));
 
     const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
-    const themeButton = within(navigation).getByRole('button', { name: /theme/i });
+    await user.click(within(navigation).getByRole('button', { name: /theme/i }));
+    const sheet = screen.getByRole('dialog', { name: 'Theme' });
 
-    // Starts at 'system'; each tap cycles dark -> light -> system.
-    await user.click(themeButton);
+    // Starts at Auto; Night and Day pin one look, Auto gives control back to the phone.
+    await user.click(within(sheet).getByRole('button', { name: 'Night' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(document.documentElement).toHaveAttribute('data-palette', 'navy');
     expect(store.getState().theme).toBe('dark');
 
-    await user.click(within(navigation).getByRole('button', { name: /theme/i }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-    expect(store.getState().theme).toBe('light');
+    await user.click(within(sheet).getByRole('button', { name: 'Night: Warm charcoal' }));
+    expect(document.documentElement).toHaveAttribute('data-palette', 'charcoal');
+    expect(store.getState().palettes.dark).toBe('charcoal');
 
-    await user.click(within(navigation).getByRole('button', { name: /theme/i }));
+    await user.click(within(sheet).getByRole('button', { name: 'Day' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    expect(document.documentElement).toHaveAttribute('data-palette', 'sky');
+    await user.click(within(sheet).getByRole('button', { name: 'Day: Sand' }));
+    expect(document.documentElement).toHaveAttribute('data-palette', 'sand');
+    expect(store.getState().palettes).toEqual({ light: 'sand', dark: 'charcoal' });
+
+    await user.click(within(sheet).getByRole('button', { name: 'Auto' }));
     expect(store.getState().theme).toBe('system');
   });
 

@@ -13,7 +13,14 @@ export interface ModeDataRecord {
   updatedAt: string;
 }
 
-export type SettingKey = 'activeMode' | 'theme' | 'privacyMode' | 'workTagFilter' | 'language';
+export type SettingKey =
+  | 'activeMode'
+  | 'theme'
+  | 'lightPalette'
+  | 'darkPalette'
+  | 'privacyMode'
+  | 'workTagFilter'
+  | 'language';
 
 export interface SettingRecord {
   key: SettingKey;
