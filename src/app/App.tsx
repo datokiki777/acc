@@ -61,6 +61,16 @@ function isAccHistoryState(value: unknown): value is AccHistoryState {
   return Boolean(value && typeof value === 'object' && (value as Partial<AccHistoryState>).acc);
 }
 
+const EXIT_WINDOW_MS = 2000;
+
+function isStandaloneApp(): boolean {
+  try {
+    return window.matchMedia?.('(display-mode: standalone)').matches === true;
+  } catch {
+    return false;
+  }
+}
+
 function hasMeaningfulNavigationState(snapshot: NavigationSnapshot) {
   return snapshot.sheet !== 'none' || snapshot.expandedPersonId !== null;
 }
@@ -103,6 +113,10 @@ export function App() {
   const confirmationRef = useRef<Confirmation | null>(null);
   const fabMenuOpenRef = useRef(false);
   const entryPersonPickerOpenRef = useRef(false);
+  // Installed app only: Back on the first screen shows a hint; a second Back within 2 s leaves.
+  const exitArmedRef = useRef(false);
+  const exitTimerRef = useRef<number | undefined>(undefined);
+  const [exitHint, setExitHint] = useState(false);
   const historyReadyRef = useRef(false);
   const historyDepthRef = useRef(0);
   const lastSnapshotKeyRef = useRef('');
@@ -339,7 +353,22 @@ export function App() {
         !hasMeaningfulNavigationState(current) &&
         snapshotKey(state.snapshot) === snapshotKey(current)
       ) {
-        window.history.back();
+        if (!isStandaloneApp() || exitArmedRef.current) {
+          exitArmedRef.current = false;
+          window.clearTimeout(exitTimerRef.current);
+          window.history.back();
+          return;
+        }
+        // First Back at the root of the installed app: put our entry back and ask for a second.
+        exitArmedRef.current = true;
+        window.history.pushState({ ...state, depth: 1 }, '');
+        historyDepthRef.current = 1;
+        setExitHint(true);
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = window.setTimeout(() => {
+          exitArmedRef.current = false;
+          setExitHint(false);
+        }, EXIT_WINDOW_MS);
         return;
       }
 
@@ -547,6 +576,11 @@ export function App() {
         </div>
       )}
       <UndoToast />
+      {exitHint && (
+        <div aria-live="polite" className="undo-toast" role="status">
+          {t('Press Back again to exit')}
+        </div>
+      )}
       <InstallPrompt />
 
       {sheet === 'person-form' && <PersonFormSheet />}

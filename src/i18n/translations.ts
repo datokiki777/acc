@@ -254,6 +254,7 @@ const ka: Record<string, string> = {
   // Confirmation dialogs
   'Discard changes?': 'გავაუქმო ცვლილებები?',
   'Your unsaved changes will be lost.': 'შენახული არ გაქვს ცვლილებები, დაიკარგება.',
+  'Press Back again to exit': 'გასასვლელად კიდევ ერთხელ დააჭირე „უკან“',
   'Keep editing': 'გავაგრძელო რედაქტირება',
   Discard: 'გაუქმება',
   'Delete?': 'წავშალო?',

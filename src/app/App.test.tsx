@@ -965,6 +965,34 @@ describe('ACC application', () => {
     expect(within(picker).getByPlaceholderText('ადამიანების ძებნა')).toBeInTheDocument();
   });
 
+  it('Back at the root of the installed app asks twice before leaving', async () => {
+    window.matchMedia = (query: string) => ({
+      matches: query.includes('standalone'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    });
+    const historyDepth = () => (window.history.state as { depth?: number } | null)?.depth;
+    const store = renderApp();
+    await waitFor(() => expect(store.getState().initialized).toBe(true));
+    await waitFor(() => expect(historyDepth()).toBe(1));
+    const rootState = { ...(window.history.state as object), depth: 0 };
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: rootState })));
+    expect(await screen.findByText('Press Back again to exit')).toBeInTheDocument();
+    expect(back).not.toHaveBeenCalled();
+    expect(historyDepth()).toBe(1); // our entry is back, the app stays open
+
+    act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: rootState })));
+    expect(back).toHaveBeenCalledTimes(1); // second Back within 2 s leaves
+    back.mockRestore();
+  });
+
   it('uses browser Back to collapse an expanded card', async () => {
     const user = userEvent.setup();
     const store = renderApp();
