@@ -119,6 +119,9 @@ export function App() {
   const [exitHint, setExitHint] = useState(false);
   const historyReadyRef = useRef(false);
   const historyDepthRef = useRef(0);
+  // Chrome skips history entries added before the person touched the page (back-trap
+  // protection), so the app's second history entry waits here until the first real tap.
+  const pendingGuardRef = useRef<AccHistoryState | null>(null);
   const lastSnapshotKeyRef = useRef('');
   const ignoredSnapshotKeyRef = useRef('');
   const returningAfterBlockedBackRef = useRef<
@@ -262,6 +265,25 @@ export function App() {
     else closeAfterSave();
   }, [closeAfterSave, showDiscardConfirmation]);
 
+  const ensureHistoryGuard = useCallback(() => {
+    const pending = pendingGuardRef.current;
+    if (!pending) return;
+    pendingGuardRef.current = null;
+    window.history.pushState({ ...pending, depth: 1 }, '');
+    historyDepthRef.current = 1;
+  }, []);
+
+  useEffect(() => {
+    if (!initialized) return;
+    const gestures = ['pointerup', 'keydown'] as const;
+    const onGesture = () => {
+      ensureHistoryGuard();
+      gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
+    };
+    gestures.forEach((g) => window.addEventListener(g, onGesture, true));
+    return () => gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
+  }, [initialized, ensureHistoryGuard]);
+
   useEffect(() => {
     if (!initialized) return;
     const key = snapshotKey(navigationSnapshot);
@@ -269,9 +291,9 @@ export function App() {
     if (!historyReadyRef.current) {
       const baseState: AccHistoryState = { acc: true, depth: 0, snapshot: navigationSnapshot };
       window.history.replaceState(baseState, '');
-      window.history.pushState({ ...baseState, depth: 1 }, '');
+      pendingGuardRef.current = baseState;
       historyReadyRef.current = true;
-      historyDepthRef.current = 1;
+      historyDepthRef.current = 0;
       lastSnapshotKeyRef.current = key;
       return;
     }
@@ -283,6 +305,7 @@ export function App() {
     }
     if (lastSnapshotKeyRef.current === key) return;
 
+    ensureHistoryGuard();
     if (replaceNextSnapshotRef.current) {
       replaceNextSnapshotRef.current = false;
       window.history.replaceState(
@@ -298,7 +321,7 @@ export function App() {
     window.history.pushState(nextState, '');
     historyDepthRef.current = depth;
     lastSnapshotKeyRef.current = key;
-  }, [initialized, navigationSnapshot]);
+  }, [initialized, navigationSnapshot, ensureHistoryGuard]);
 
   useEffect(() => {
     if (!initialized) return;

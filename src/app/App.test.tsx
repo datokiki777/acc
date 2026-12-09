@@ -979,6 +979,7 @@ describe('ACC application', () => {
     const historyDepth = () => (window.history.state as { depth?: number } | null)?.depth;
     const store = renderApp();
     await waitFor(() => expect(store.getState().initialized).toBe(true));
+    window.dispatchEvent(new Event('pointerup')); // the first tap adds the history entry
     await waitFor(() => expect(historyDepth()).toBe(1));
     const rootState = { ...(window.history.state as object), depth: 0 };
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
@@ -1173,6 +1174,7 @@ describe('ACC application', () => {
     const user = userEvent.setup();
     const store = renderApp();
     await waitFor(() => expect(store.getState().initialized).toBe(true));
+    window.dispatchEvent(new Event('pointerup')); // the first tap adds the app's history entry
     const initialLength = window.history.length;
 
     await user.click(screen.getByRole('button', { name: /Archived 0/ }));
@@ -1189,6 +1191,7 @@ describe('ACC application', () => {
     const store = renderApp();
     await waitFor(() => expect(store.getState().initialized).toBe(true));
     const navigation = screen.getByRole('navigation', { name: 'Primary navigation' });
+    window.dispatchEvent(new Event('pointerup')); // the first tap adds the app's history entry
     const initialLength = window.history.length;
 
     await user.click(within(navigation).getByRole('button', { name: 'Home' }));
