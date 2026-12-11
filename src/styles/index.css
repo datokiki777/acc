@@ -4286,7 +4286,7 @@ a:focus-visible {
 .recent-entries {
   max-height: 188px;
   margin: 0;
-  padding: 0;
+  padding: 0 14px 0 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
