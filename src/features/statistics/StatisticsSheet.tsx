@@ -7,6 +7,7 @@ import {
   calculatePayrollOverview,
   calculateStatistics,
   monthlyBreakdown,
+  recentEntries,
   topBalances,
   type StatisticsScope,
 } from '../../domain/statistics';
@@ -38,6 +39,7 @@ export function StatisticsSheet() {
   );
   const stats = calculateStatistics(people, mode, scope, referenceDate);
   const payroll = mode === 'work' ? calculatePayrollOverview(scopedPeople, referenceDate) : null;
+  const recent = recentEntries(scopedPeople, mode, 5);
   const allBalances = topBalances(scopedPeople, mode, Infinity);
   const selectedPerson = selectedPersonId
     ? scopedPeople.find((person) => person.id === selectedPersonId)
@@ -126,6 +128,32 @@ export function StatisticsSheet() {
           ))}
         </section>
       )}
+
+      <section className="stats-section">
+        <h3>{t('Last 5 entries')}</h3>
+        {recent.length === 0 ? (
+          <p className="recent-empty">{t('No entries yet')}</p>
+        ) : (
+          <ul className="recent-entries">
+            {recent.map((row) => (
+              <li className="recent-entry" key={row.id}>
+                <span className="recent-entry-main">
+                  <strong>{row.personName}</strong>
+                  <small>
+                    {t(row.kind)} · {formatDate(row.date)}
+                    {row.comment ? ` · ${row.comment}` : ''}
+                  </small>
+                </span>
+                <strong
+                  className={`recent-entry-amount ${row.effect > 0 ? 'positive' : row.effect < 0 ? 'negative' : ''}`}
+                >
+                  {formatMoney(row.effect, row.currency, false)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section className="stats-section">
         <div className="stats-section-heading">

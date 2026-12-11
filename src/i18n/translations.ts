@@ -276,6 +276,7 @@ const ka: Record<string, string> = {
   All: 'ყველა',
   Balance: 'ბალანსი',
   'Last 6 Months': 'ბოლო 6 თვე',
+  'Last 5 entries': 'ბოლო 5 ჩანაწერი',
   'Quick Insights': 'სწრაფი შეჯამება',
   Average: 'საშუალო',
   'Most active': 'ყველაზე აქტიური',

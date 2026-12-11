@@ -4281,3 +4281,52 @@ a:focus-visible {
   --shadow: 0 4px 16px rgb(21 42 29 / 8%);
   --toast-shadow: 0 10px 28px rgb(21 42 29 / 18%);
 }
+
+/* Statistics: the last five entries, in a box that scrolls instead of growing. */
+.recent-entries {
+  max-height: 188px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.recent-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recent-entry:last-child {
+  border-bottom: 0;
+}
+
+.recent-entry-main {
+  display: grid;
+  min-width: 0;
+}
+
+.recent-entry-main strong,
+.recent-entry-main small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-entry-main small {
+  color: var(--muted);
+}
+
+.recent-entry-amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-empty {
+  margin: 0;
+  color: var(--muted);
+}

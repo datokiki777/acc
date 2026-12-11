@@ -2,6 +2,7 @@ import {
   balanceTotalsByCurrency,
   calculatePayrollOverview,
   calculateStatistics,
+  recentEntries,
 } from './statistics';
 import { date, entry, person, weeklySalaryPerson } from '../test/fixtures/golden';
 
@@ -149,5 +150,57 @@ describe('statistics parity', () => {
       ['Team A', 3000],
       ['Team B', 1500],
     ]);
+  });
+});
+
+describe('recent entries', () => {
+  const people = [
+    person({
+      id: 'a',
+      name: 'Anna',
+      entries: [
+        entry({ id: 'a1', amount: 10, date: '2026-03-01' }),
+        entry({ id: 'a2', amount: 20, type: 'Received', date: '2026-03-05' }),
+        entry({ id: 'a3', amount: 30, date: '2026-03-05', category: 'gift' }),
+      ],
+    }),
+    person({
+      id: 'b',
+      name: 'Boris',
+      entries: [
+        entry({ id: 'b1', amount: 40, date: '2026-03-03', category: 'salary' }),
+        { ...entry({ id: 'b2', amount: 50, date: '2026-03-04' }), adjustmentId: 'bonus-1' },
+        entry({ id: 'b3', amount: 60, date: '2026-02-01' }),
+        entry({ id: 'b4', amount: 70, date: '2026-01-01' }),
+      ],
+    }),
+  ];
+
+  it('lists the newest five across everyone, the later-added first on the same date', () => {
+    expect(recentEntries(people, 'personal').map((row) => row.id)).toEqual([
+      'a3',
+      'a2',
+      'b2',
+      'b1',
+      'a1',
+    ]);
+  });
+
+  it('tells bonus, salary and other apart in Work mode only, and signs the amount', () => {
+    const work = recentEntries(people, 'work');
+    expect(work.map((row) => row.kind)).toEqual(['Other', 'Received', 'Bonus', 'Salary', 'Gave']);
+    expect(work.map((row) => row.effect)).toEqual([30, -20, 50, 40, 10]);
+    expect(recentEntries(people, 'personal').map((row) => row.kind)).toEqual([
+      'Gave',
+      'Received',
+      'Gave',
+      'Gave',
+      'Gave',
+    ]);
+  });
+
+  it('gives fewer when there are fewer, and nothing for nobody', () => {
+    expect(recentEntries([people[0]!], 'personal', 5)).toHaveLength(3);
+    expect(recentEntries([], 'work')).toEqual([]);
   });
 });

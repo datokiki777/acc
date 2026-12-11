@@ -9,7 +9,7 @@ import type {
   TopBalanceResult,
 } from '../types/domain';
 import { personOpenBalance } from './balances';
-import { normalizeAmount } from './entries';
+import { entryEffect, normalizeAmount } from './entries';
 import {
   calculateOverduePayments,
   calculateSalary,
@@ -212,4 +212,59 @@ export function payDateGroupDisplay(group: PayrollPayDateGroup): {
     total: group.rows.reduce((sum, row) => sum + row.upcoming, 0),
     currency: group.rows[0]?.currency ?? null,
   };
+}
+
+export type RecentEntryKind = 'Bonus' | 'Salary' | 'Other' | 'Gave' | 'Received';
+
+export interface RecentEntry {
+  id: string;
+  personName: string;
+  currency: Currency;
+  date: string;
+  amount: number;
+  /** Signed like the entry lists: positive when you gave, negative when you received. */
+  effect: number;
+  kind: RecentEntryKind;
+  comment?: string;
+}
+
+/**
+ * The newest entries across the given people, newest first. On the same date, the one added later
+ * comes first. In Work mode an entry is told apart as a Bonus, Salary or Other; elsewhere it is
+ * just Gave or Received, like in the entry lists.
+ */
+export function recentEntries(people: readonly Person[], mode: AppMode, limit = 5): RecentEntry[] {
+  const all = people.flatMap((person, personIndex) =>
+    person.entries.map((entry, entryIndex) => {
+      const kind: RecentEntryKind =
+        mode === 'work' && entry.adjustmentId
+          ? 'Bonus'
+          : mode === 'work' && entry.category === 'salary'
+            ? 'Salary'
+            : mode === 'work' && entry.category === 'gift'
+              ? 'Other'
+              : entry.type;
+      return {
+        order: personIndex * 1_000_000 + entryIndex,
+        item: {
+          id: entry.id,
+          personName: person.name,
+          currency: person.currency,
+          date: entry.date,
+          amount: normalizeAmount(entry.amount),
+          effect: entryEffect(entry.type, entry.amount),
+          kind,
+          ...(entry.comment ? { comment: entry.comment } : {}),
+        } satisfies RecentEntry,
+      };
+    }),
+  );
+  all.sort((first, second) =>
+    first.item.date === second.item.date
+      ? second.order - first.order
+      : first.item.date < second.item.date
+        ? 1
+        : -1,
+  );
+  return all.slice(0, limit).map((row) => row.item);
 }
