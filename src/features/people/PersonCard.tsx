@@ -434,16 +434,6 @@ export function PersonCard({
                 {!person.entries.length && <p className="mini-empty">{t('No entries yet')}</p>}
               </div>
             </section>
-
-            <div className="card-actions">
-              <button
-                className="primary-button"
-                onClick={() => openSheet('entry-form', person.id)}
-                type="button"
-              >
-                + {t('Add Entry')}
-              </button>
-            </div>
           </div>
         </div>
       </div>

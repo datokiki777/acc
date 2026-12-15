@@ -4330,3 +4330,38 @@ a:focus-visible {
   margin: 0;
   color: var(--muted);
 }
+
+/* With a card open, one 'Add Entry' button for that person takes the place of the round buttons. */
+.fab.fab-entry {
+  width: auto;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 26px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+  box-shadow: 0 6px 18px var(--color-accent-shadow);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.18s ease;
+  animation: fab-entry-in 0.18s ease-out;
+}
+
+.fab.fab-entry.is-scrolling {
+  opacity: 0.5;
+}
+
+@keyframes fab-entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab.fab-entry {
+    animation: none;
+    transition: none;
+  }
+}

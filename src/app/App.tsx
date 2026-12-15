@@ -108,9 +108,33 @@ export function App() {
   const toggleArchive = useAppStore((state) => state.toggleArchive);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [fabMenuOpen, setFabMenuOpen] = useState(false);
+  const entryFabRef = useRef<HTMLButtonElement>(null);
   const [entryPersonPickerOpen, setEntryPersonPickerOpen] = useState(false);
+  // With a card open, the two round buttons give way to one 'Add Entry' for that person.
+  const entryFabVisible =
+    expandedPersonId !== null &&
+    sheet === 'none' &&
+    !fabMenuOpen &&
+    !entryPersonPickerOpen &&
+    confirmation === null;
   const dirtyRef = useRef(false);
   const confirmationRef = useRef<Confirmation | null>(null);
+  // While the page scrolls, the floating button fades so it does not hide what is being read; it
+  // comes back solid a moment after the scrolling stops. A class on the element, no re-render.
+  useEffect(() => {
+    if (!entryFabVisible) return undefined;
+    let timer: number | undefined;
+    const onScroll = () => {
+      entryFabRef.current?.classList.add('is-scrolling');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => entryFabRef.current?.classList.remove('is-scrolling'), 220);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [entryFabVisible]);
   const fabMenuOpenRef = useRef(false);
   const entryPersonPickerOpenRef = useRef(false);
   // Installed app only: Back on the first screen shows a hint; a second Back within 2 s leaves.
@@ -560,24 +584,43 @@ export function App() {
           <ModeSwitch mode={mode} onChange={(next) => void setMode(next)} t={t} />
         </div>
       )}
-      {initialized && mode === 'work' && (
+      {initialized && entryFabVisible && (
         <button
-          aria-label="Filter by tag"
-          className={tagFilter ? 'fab fab-left has-tag' : 'fab fab-left'}
-          onClick={() => openSheet('tag-filter')}
-          style={tagFilter ? { background: tagFilter } : undefined}
+          className="fab fab-entry"
+          onClick={() => openSheet('entry-form', expandedPersonId)}
+          ref={entryFabRef}
           type="button"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
-            <circle cx="6.75" cy="6.75" r="0.75" />
-          </svg>
+          + {t('Add Entry')}
         </button>
       )}
-      {initialized && (
-        <button aria-label="Add" className="fab" onClick={() => setFabMenuOpen(true)} type="button">
-          +
-        </button>
+      {initialized && !entryFabVisible && (
+        <>
+          {initialized && mode === 'work' && (
+            <button
+              aria-label="Filter by tag"
+              className={tagFilter ? 'fab fab-left has-tag' : 'fab fab-left'}
+              onClick={() => openSheet('tag-filter')}
+              style={tagFilter ? { background: tagFilter } : undefined}
+              type="button"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
+                <circle cx="6.75" cy="6.75" r="0.75" />
+              </svg>
+            </button>
+          )}
+          {initialized && (
+            <button
+              aria-label="Add"
+              className="fab"
+              onClick={() => setFabMenuOpen(true)}
+              type="button"
+            >
+              +
+            </button>
+          )}
+        </>
       )}
       {initialized && (
         <BottomNavigation

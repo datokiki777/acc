@@ -298,6 +298,27 @@ describe('ACC application', () => {
     );
   });
 
+  it('swaps the round buttons for one Add Entry button while a card is open', async () => {
+    const user = userEvent.setup();
+    const store = renderApp();
+    await waitFor(() => expect(store.getState().initialized).toBe(true));
+    await act(async () => store.getState().addPerson(draft('Riley')));
+
+    // Closed: the round Add button, no floating Add Entry.
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '+ Add Entry' })).not.toBeInTheDocument();
+
+    await user.click(await findPersonSummary('Riley'));
+    expect(screen.getByRole('button', { name: '+ Add Entry' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Filter by tag' })).not.toBeInTheDocument();
+
+    // It opens the entry form for the open person; with the form up, the button steps aside.
+    await user.click(screen.getByRole('button', { name: '+ Add Entry' }));
+    expect(await screen.findByRole('dialog', { name: 'Add Entry · Riley' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '+ Add Entry' })).not.toBeInTheDocument();
+  });
+
   it('records a stoppage straight from the Add Entry form, without going through Payroll', async () => {
     const user = userEvent.setup();
     const store = renderApp();
