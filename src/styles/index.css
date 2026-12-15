@@ -4382,3 +4382,44 @@ a:focus-visible {
     transition: none;
   }
 }
+
+/* Tag filter: "All" always reads as a button, also while a colour is the active filter. */
+.tag-filter-all {
+  min-height: 56px;
+  border-color: var(--color-border);
+  background: var(--color-surface-control);
+}
+
+.tag-filter-all.is-selected {
+  border-color: var(--color-accent);
+}
+
+.tag-filter-all-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tag-all-dots {
+  display: flex;
+}
+
+.tag-all-dots span {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-surface-control);
+  border-radius: 50%;
+}
+
+.tag-all-dots span + span {
+  margin-left: -6px;
+}
+
+.tag-filter-ring {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+}
