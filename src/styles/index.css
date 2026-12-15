@@ -4284,12 +4284,29 @@ a:focus-visible {
 
 /* Statistics: the last five entries, in a box that scrolls instead of growing. */
 .recent-entries {
-  max-height: 188px;
+  max-height: 210px;
   margin: 0;
   padding: 0 14px 0 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
+}
+
+/* As tall as the Payroll box above (set from the sheet); the list scrolls inside it. At either end
+   of the list the page itself takes over the swipe (no overscroll-behavior on purpose). */
+.recent-section {
+  display: flex;
+  flex-direction: column;
+  height: var(--match-height, auto);
+}
+
+.recent-section .recent-entries {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.recent-section:not([style*='--match-height']) .recent-entries {
+  max-height: 210px;
 }
 
 .recent-entry {
