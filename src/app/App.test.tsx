@@ -319,6 +319,27 @@ describe('ACC application', () => {
     expect(screen.queryByRole('button', { name: '+ Add Entry' })).not.toBeInTheDocument();
   });
 
+  it('starts a new Work entry as Salary', async () => {
+    const user = userEvent.setup();
+    const store = renderApp();
+    await waitFor(() => expect(store.getState().initialized).toBe(true));
+    await act(async () => {
+      await store.getState().setMode('work');
+      await store.getState().addPerson(draft('Crew'));
+    });
+    await user.click(await findPersonSummary('Crew'));
+    await user.click(screen.getByRole('button', { name: /Add Entry/ }));
+    const form = await screen.findByRole('dialog', { name: /Add Entry/ });
+    expect(within(form).getByRole('button', { name: 'Salary' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(form).getByRole('button', { name: 'Other' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
   it('records a stoppage straight from the Add Entry form, without going through Payroll', async () => {
     const user = userEvent.setup();
     const store = renderApp();

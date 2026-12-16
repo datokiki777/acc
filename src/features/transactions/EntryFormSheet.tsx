@@ -50,7 +50,8 @@ export function EntryFormSheet() {
       type: existing?.type ?? 'Gave',
       date: existing?.date ?? localDateString(),
       comment: existing?.comment ?? '',
-      ...(mode === 'work' ? { category: existing?.category ?? 'gift' } : {}),
+      // New work entries start as Salary; an older entry without a kind stays Other.
+      ...(mode === 'work' ? { category: existing ? (existing.category ?? 'gift') : 'salary' } : {}),
     },
   });
   const type = useWatch({ control, name: 'type' });
