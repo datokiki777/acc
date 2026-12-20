@@ -4295,22 +4295,18 @@ a:focus-visible {
   list-style: none;
 }
 
-/* As tall as the Payroll box above (set from the sheet); the list scrolls inside it. At either end
-   of the list the page itself takes over the swipe (no overscroll-behavior on purpose). */
+/* A fixed, roomy size (about a Payroll box with a few teams) — it does not follow Payroll. The
+   list scrolls inside; at either end the page itself takes over the swipe. */
 .recent-section {
   display: flex;
   flex-direction: column;
-  height: var(--match-height, auto);
+  height: 300px;
 }
 
 .recent-section .recent-entries {
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
-}
-
-.recent-section:not([style*='--match-height']) .recent-entries {
-  max-height: 210px;
 }
 
 .recent-entry {

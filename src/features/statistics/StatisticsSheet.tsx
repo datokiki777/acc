@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { BottomSheet } from '../../components/BottomSheet';
 import { useAppNavigation } from '../../app/useAppNavigation';
@@ -40,24 +40,6 @@ export function StatisticsSheet() {
   const stats = calculateStatistics(people, mode, scope, referenceDate);
   const payroll = mode === 'work' ? calculatePayrollOverview(scopedPeople, referenceDate) : null;
   const recent = recentEntries(scopedPeople, mode, 5);
-  const payrollRef = useRef<HTMLElement>(null);
-  const recentRef = useRef<HTMLElement>(null);
-  // The last-entries box is as tall as the Payroll box above it (and scrolls inside). Without a
-  // Payroll box (Personal), it keeps a fixed height.
-  const hasPayroll = payroll !== null;
-  useEffect(() => {
-    const payrollBox = payrollRef.current;
-    const recentBox = recentRef.current;
-    if (!payrollBox || !recentBox) return undefined;
-    const match = () => {
-      recentBox.style.setProperty('--match-height', `${payrollBox.offsetHeight}px`);
-    };
-    match();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(match);
-    observer.observe(payrollBox);
-    return () => observer.disconnect();
-  }, [hasPayroll]);
   const allBalances = topBalances(scopedPeople, mode, Infinity);
   const selectedPerson = selectedPersonId
     ? scopedPeople.find((person) => person.id === selectedPersonId)
@@ -100,7 +82,7 @@ export function StatisticsSheet() {
       </div>
 
       {payroll && (
-        <section className="stats-section" ref={payrollRef}>
+        <section className="stats-section">
           <h3>{t('Payroll')}</h3>
           <div className="payroll-totals">
             {Object.entries(payroll.totalsByCurrency).map(([currency, total]) => (
@@ -147,7 +129,7 @@ export function StatisticsSheet() {
         </section>
       )}
 
-      <section className="stats-section recent-section" ref={recentRef}>
+      <section className="stats-section recent-section">
         <h3>{t('Last 5 entries')}</h3>
         {recent.length === 0 ? (
           <p className="recent-empty">{t('No entries yet')}</p>
