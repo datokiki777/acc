@@ -148,7 +148,7 @@ export function SalarySyncSheet() {
         )}
         {wasConfigured && (
           <button
-            className="text-button"
+            className="text-button payroll-action salary-history-link"
             onClick={() => openSheet('salary-history', person.id)}
             type="button"
           >

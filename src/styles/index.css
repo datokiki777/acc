@@ -3753,8 +3753,8 @@ a:focus-visible {
 }
 
 .period-status-icon {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentcolor;
   stroke-linecap: round;
@@ -3771,9 +3771,9 @@ a:focus-visible {
 
 .period-dot.is-partial,
 .period-list-row.is-partial .period-list-icon {
-  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
-  background: color-mix(in srgb, var(--warning) 16%, transparent);
-  color: var(--warning);
+  border-color: color-mix(in srgb, var(--color-info) 50%, transparent);
+  background: color-mix(in srgb, var(--color-info) 16%, transparent);
+  color: var(--color-info);
 }
 
 .period-dot.is-overdue,
@@ -4422,4 +4422,13 @@ a:focus-visible {
   flex: 0 0 auto;
   border: 2px solid var(--color-border-strong);
   border-radius: 50%;
+}
+
+/* 'Correct or add a past salary change…' reads as a button, centred under the balance line. */
+.salary-history-link {
+  justify-self: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
 }
