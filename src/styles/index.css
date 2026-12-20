@@ -3772,7 +3772,11 @@ a:focus-visible {
 .period-dot.is-partial,
 .period-list-row.is-partial .period-list-icon {
   border-color: color-mix(in srgb, var(--color-info) 50%, transparent);
-  background: color-mix(in srgb, var(--color-info) 16%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-info) 14%, transparent) 50%,
+    var(--color-info) 50%
+  );
   color: var(--color-info);
 }
 

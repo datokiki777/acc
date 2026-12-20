@@ -116,8 +116,9 @@ const ka: Record<string, string> = {
   days: 'დღე',
   Note: 'შენიშვნა',
   'Cycle starts on': 'ციკლი იწყება',
-  'Set it if the pay cycle starts on a different day than work did.':
-    'მიუთითე, თუ ხელფასის ციკლი სხვა დღეს იწყება, ვიდრე სამუშაო.',
+  'The day the pay cycle starts — the same as the start date if it is the same day.':
+    'ხელფასის ციკლის დაწყების დღე. თუ სამუშაოს დაწყების დღეს ემთხვევა, იგივე თარიღი ჩაწერე.',
+  'Cycle start date is required': 'ციკლის დაწყების თარიღი სავალდებულოა',
   'Short first period': 'მოკლე პირველი პერიოდი',
   'Rest days': 'დასვენების დღეები',
   'Not charged when work stops. One working day = monthly salary ÷':

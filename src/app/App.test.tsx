@@ -227,6 +227,9 @@ describe('ACC application', () => {
     fireEvent.change(within(setup).getByLabelText('Salary start date'), {
       target: { value: '2026-07-01' },
     });
+    fireEvent.change(within(setup).getByLabelText(/^Cycle starts on/), {
+      target: { value: '2026-07-01' },
+    });
     await user.type(within(setup).getByRole('spinbutton', { name: 'Monthly salary' }), '3000');
     await user.click(within(setup).getByRole('button', { name: 'Save' }));
 
@@ -1765,6 +1768,16 @@ describe('ACC application', () => {
     const amountField = within(setupDialog).getByRole('spinbutton', { name: /monthly salary/i });
     await user.clear(amountField);
     await user.type(amountField, '2500');
+    // The cycle start date is required when a salary is set up.
+    await user.click(within(setupDialog).getByRole('button', { name: 'Save' }));
+    expect(await within(setupDialog).findByText('Cycle start date is required')).toBeVisible();
+    expect(
+      store.getState().peopleByMode.work.find((candidate) => candidate.name === 'Fresh hire')
+        ?.salaryAmount,
+    ).toBeUndefined();
+    fireEvent.change(within(setupDialog).getByLabelText(/^Cycle starts on/), {
+      target: { value: '2026-09-01' },
+    });
     await user.click(within(setupDialog).getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {

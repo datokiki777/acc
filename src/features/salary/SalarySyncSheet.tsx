@@ -12,6 +12,9 @@ import { useAppStore } from '../../store/hooks';
 import type { PayDelayMode } from '../../types/domain';
 import { formatDate, formatMoney, localDateString } from '../../utils/format';
 
+/** A leftover 0 must not stay in front of what's typed ("0300"): focusing selects it so typing replaces it. */
+const selectAll = (event: React.FocusEvent<HTMLInputElement>) => event.target.select();
+
 interface SyncForm {
   adjustmentAmount: number;
   effectiveDate: string;
@@ -112,6 +115,10 @@ export function SalarySyncSheet() {
       setError(wasConfigured ? 'New cycle date is required' : 'Start date is required');
       return;
     }
+    if (!wasConfigured && !values.cycleDate) {
+      setError('Cycle start date is required');
+      return;
+    }
     const amount = Number(values.amount);
     if (!(Number.isFinite(amount) && amount > 0)) {
       setError('Monthly salary is required');
@@ -162,11 +169,13 @@ export function SalarySyncSheet() {
         </label>
         {!wasConfigured && (
           <label className="field">
-            <span>
-              {t('Cycle starts on')} <small>{t('optional')}</small>
-            </span>
+            <span>{t('Cycle starts on')}</span>
             <input autoComplete="off" type="date" {...register('cycleDate')} />
-            <small>{t('Set it if the pay cycle starts on a different day than work did.')}</small>
+            <small>
+              {t(
+                'The day the pay cycle starts — the same as the start date if it is the same day.',
+              )}
+            </small>
           </label>
         )}
         {firstPeriod && (
@@ -183,6 +192,7 @@ export function SalarySyncSheet() {
             inputMode="decimal"
             min={0}
             step={1}
+            onFocus={selectAll}
             type="number"
             {...register('amount', { valueAsNumber: true })}
           />
@@ -200,6 +210,7 @@ export function SalarySyncSheet() {
             max={52}
             min={1}
             step={1}
+            onFocus={selectAll}
             type="number"
             {...register('periodWeeks', { valueAsNumber: true })}
           />
@@ -265,6 +276,7 @@ export function SalarySyncSheet() {
               inputMode="decimal"
               min={0}
               step={1}
+              onFocus={selectAll}
               type="number"
               {...register('adjustmentAmount', { valueAsNumber: true })}
             />
