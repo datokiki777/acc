@@ -4478,7 +4478,7 @@ a:focus-visible {
   stroke-width: 2.2;
 }
 
-.cal-day:not(.is-paid, .is-partial, .is-unpaid, .is-rest, .is-stoppage) {
+.cal-day:not(.is-paid, .is-partial, .is-overdue, .is-unpaid, .is-rest, .is-stoppage) {
   color: var(--muted);
 }
 
@@ -4489,6 +4489,16 @@ a:focus-visible {
 
 .cal-day.is-paid .cal-glyph {
   color: var(--success);
+}
+
+.cal-day.is-overdue {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.cal-day.is-overdue .cal-glyph,
+.cal-legend .is-overdue .cal-glyph {
+  color: var(--danger);
 }
 
 .cal-day.is-unpaid {
@@ -4506,6 +4516,14 @@ a:focus-visible {
     135deg,
     color-mix(in srgb, var(--success) 22%, transparent) 50%,
     color-mix(in srgb, var(--warning) 22%, transparent) 50%
+  );
+}
+
+.cal-day.is-partial.is-due {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--success) 22%, transparent) 50%,
+    color-mix(in srgb, var(--danger) 22%, transparent) 50%
   );
 }
 

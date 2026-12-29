@@ -6,14 +6,15 @@ import type { Person } from '../types/domain';
  * What a single day means in the pay calendar:
  *  paid     – worked and covered by payments
  *  partial  – the day the payments run out part-way through
- *  unpaid   – worked (it is today or earlier) and not covered yet
+ *  overdue  – worked, not covered, and the period's pay date has already come
+ *  unpaid   – worked (today or earlier), not covered, but the pay date is still ahead
  *  planned  – a working day still ahead, nothing to settle yet
  *  rest     – one of the person's weekly rest days
  *  stoppage – a day the work was stopped (a recorded stoppage)
  *  none     – outside every pay period
  */
 export type CalendarDayKind =
-  'paid' | 'partial' | 'unpaid' | 'planned' | 'rest' | 'stoppage' | 'none';
+  'paid' | 'partial' | 'overdue' | 'unpaid' | 'planned' | 'rest' | 'stoppage' | 'none';
 
 export interface CalendarDay {
   date: string;
@@ -22,6 +23,8 @@ export interface CalendarDay {
   periodIndex: number | null;
   isPayDate: boolean;
   isToday: boolean;
+  /** The period's pay date has come (decides whether a part-paid day leans red or yellow). */
+  due: boolean;
 }
 
 export interface PayCalendar {
@@ -59,11 +62,12 @@ export function buildPayCalendar(person: Person, referenceDate: Date): PayCalend
     }
   }
 
-  const put = (date: string, kind: CalendarDayKind, periodIndex: number | null) => {
+  const put = (date: string, kind: CalendarDayKind, periodIndex: number | null, due = false) => {
     days.set(date, {
       date,
       kind,
       periodIndex,
+      due,
       isPayDate: days.get(date)?.isPayDate ?? false,
       isToday: date === today,
     });
@@ -81,12 +85,14 @@ export function buildPayCalendar(person: Person, referenceDate: Date): PayCalend
       else if (restDays.includes(weekdayOf(day))) put(day, 'rest', index);
       else working.push(day);
     }
+    const due = compareDateStrings(period.payDate, today) <= 0;
     const share = period.amount > 0 ? Math.min(1, period.paidAmount / period.amount) : 0;
     const coveredDays = share * working.length;
     working.forEach((day, position) => {
       if (position + 1 <= coveredDays + 1e-6) put(day, 'paid', index);
-      else if (position < coveredDays - 1e-6) put(day, 'partial', index);
-      else put(day, compareDateStrings(day, today) <= 0 ? 'unpaid' : 'planned', index);
+      else if (position < coveredDays - 1e-6) put(day, 'partial', index, due);
+      else if (compareDateStrings(day, today) > 0) put(day, 'planned', index);
+      else put(day, due ? 'overdue' : 'unpaid', index, due);
     });
   });
 
@@ -100,6 +106,7 @@ export function buildPayCalendar(person: Person, referenceDate: Date): PayCalend
         periodIndex: null,
         isPayDate: true,
         isToday: period.payDate === today,
+        due: false,
       });
   }
 

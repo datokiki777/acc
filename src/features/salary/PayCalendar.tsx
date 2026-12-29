@@ -36,6 +36,7 @@ const STATUS_LABELS = {
 const KIND_LABELS: Record<CalendarDayKind, string> = {
   paid: 'Paid',
   partial: 'Partly paid',
+  overdue: 'Overdue',
   unpaid: 'Worked, not paid yet',
   planned: 'Working day ahead',
   rest: 'Rest day',
@@ -48,13 +49,15 @@ function Glyph({ kind }: { kind: CalendarDayKind }) {
   const path =
     kind === 'paid'
       ? 'm6 13 4 4L18 8'
-      : kind === 'unpaid'
-        ? 'M12 6 19 18H5Z'
-        : kind === 'rest'
-          ? 'M18 14.5A7 7 0 0 1 9.5 6 6.5 6.5 0 1 0 18 14.5Z'
-          : kind === 'stoppage'
-            ? 'M9 7v10M15 7v10'
-            : '';
+      : kind === 'overdue'
+        ? 'M12 6v8M12 18v.01'
+        : kind === 'unpaid'
+          ? 'M12 6 19 18H5Z'
+          : kind === 'rest'
+            ? 'M18 14.5A7 7 0 0 1 9.5 6 6.5 6.5 0 1 0 18 14.5Z'
+            : kind === 'stoppage'
+              ? 'M9 7v10M15 7v10'
+              : '';
   if (!path) return null;
   return (
     <svg aria-hidden="true" className="cal-glyph" viewBox="0 0 24 24">
@@ -161,6 +164,7 @@ export function PayCalendar({ calendar, currency }: PayCalendarProps) {
                 `is-${kind}`,
                 day?.isPayDate ? 'is-pay-date' : '',
                 day?.isToday ? 'is-today' : '',
+                day?.due ? 'is-due' : '',
                 selected === date ? 'is-selected' : '',
               ]
                 .filter(Boolean)
@@ -179,6 +183,10 @@ export function PayCalendar({ calendar, currency }: PayCalendarProps) {
         <li className="is-paid">
           <Glyph kind="paid" />
           {t('Paid')}
+        </li>
+        <li className="is-overdue">
+          <Glyph kind="overdue" />
+          {t('Overdue')}
         </li>
         <li className="is-unpaid">
           <Glyph kind="unpaid" />

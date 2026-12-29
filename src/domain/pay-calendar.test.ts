@@ -52,7 +52,7 @@ describe('buildPayCalendar', () => {
       ['04', '05', '06', '07'].map((day) => calendar.days.get(`2026-11-${day}`)?.kind),
     ).toEqual(['paid', 'paid', 'paid', 'paid']);
     expect(calendar.days.get('2026-11-08')?.kind).toBe('rest');
-    expect(calendar.days.get('2026-11-09')?.kind).toBe('unpaid');
+    expect(calendar.days.get('2026-11-09')?.kind).toBe('overdue'); // its pay date (18.11) has passed
   });
 
   it('marks stoppage days and the pay date', () => {

@@ -157,7 +157,7 @@ describe('ACC application', () => {
     const grid = within(dialog).getByRole('grid');
     expect(within(grid).getAllByRole('button').length).toBeGreaterThan(27);
     expect(
-      within(grid).getAllByRole('button', { name: /Worked, not paid yet/ }).length,
+      within(grid).getAllByRole('button', { name: /Overdue|Worked, not paid yet/ }).length,
     ).toBeGreaterThan(0);
     expect(within(dialog).getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
     expect(within(dialog).getByText(/^Worked \d\d\.\d\d – \d\d\.\d\d$/)).toBeInTheDocument();
