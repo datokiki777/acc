@@ -153,8 +153,14 @@ describe('ACC application', () => {
     await user.click(await findPersonSummary('Strip team'));
     await user.click(await screen.findByRole('button', { name: 'Show pay periods' }));
     const dialog = await screen.findByRole('dialog', { name: 'Pay periods' });
-    // Sixty days of a two-week salary: several periods, all in the list.
-    expect(within(dialog).getAllByRole('listitem').length).toBeGreaterThan(2);
+    // Sixty days of a two-week salary: a month calendar with worked days marked, and the running period below.
+    const grid = within(dialog).getByRole('grid');
+    expect(within(grid).getAllByRole('button').length).toBeGreaterThan(27);
+    expect(
+      within(grid).getAllByRole('button', { name: /Worked, not paid yet/ }).length,
+    ).toBeGreaterThan(0);
+    expect(within(dialog).getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
+    expect(within(dialog).getByText(/^Worked \d\d\.\d\d – \d\d\.\d\d$/)).toBeInTheDocument();
   });
 
   it('records a stoppage from the pay-period list, shows its effect, then edits and deletes it', async () => {
